@@ -14,15 +14,15 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "basic-ftp": "^6.0.1",
-    "chalk": "^5.6.2",
-    "commander": "^15.0.0",
-    "dotenv": "^17.4.2",
-    "inquirer": "^14.0.2",
-    "lighthouse": "^13.4.0",
+    "basic-ftp": "^6.2.6",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "dotenv": "^18.0.10",
+    "inquirer": "^15.0.0",
+    "lighthouse": "^13.7.0",
     "lodash-es": "^4.18.1",
-    "node-ssh": "^13.2.1",
-    "puppeteer": "^25.3.0",
+    "node-ssh": "^14.0.0",
+    "puppeteer": "^26.0.0",
     "shelljs": "^0.10.0"
   }
 }

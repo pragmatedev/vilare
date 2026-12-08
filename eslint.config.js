@@ -10,7 +10,12 @@ export default [
       '@stylistic/comma-dangle': ['error', 'always-multiline'],
       '@stylistic/curly-newline': ['error', 'always'],
       '@stylistic/semi': ['error', 'always'],
-      '@stylistic/space-before-function-paren': ['error', 'never'],
+      '@stylistic/space-before-function-paren': ['error', {
+        anonymous: 'never',
+        named: 'never',
+        asyncArrow: 'never',
+        catch: 'always',
+      }],
       '@stylistic/padding-line-between-statements': ['error', {
         blankLine: 'always',
         prev: '*',
