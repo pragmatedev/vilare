@@ -20,30 +20,12 @@
  */
 
 // ** Database settings - You can get this info from your web host ** //
-require_once __DIR__ . '/wp-config-db.php';
-
-/**#@+
- * Authentication unique keys and salts.
- *
- * Change these to different unique phrases! You can generate these using
- * the {@link https://api.wordpress.org/secret-key/1.1/salt/ WordPress.org secret-key service}.
- *
- * You can change these at any point in time to invalidate all existing cookies.
- * This will force all users to have to log in again.
- *
- * @since 2.6.0
- */
-define( 'AUTH_KEY',          'QZ6pn/S&ZrpK-)(c3BF|rI:/~M&h&UJC;glTLkDtv:|}Bi;!s6nmEi83z1nc81@M' );
-define( 'SECURE_AUTH_KEY',   'kfA~CCEX78Em|NNhq@^@^n^3BDutNBIH:pkIL7!?]zh&ojRKC_M[4#{Uft0S%HN1' );
-define( 'LOGGED_IN_KEY',     'G[irg?x4*S@P_dda|0<h.X8rii{LUNt]t9ozCTBV-4kf-GEYafo%*n?ARWjRx^i$' );
-define( 'NONCE_KEY',         ':8=N[.OQV^2a?s5=.Gcq?{Ub;+(h@Ob Kw<Z7V?@{m7$sGT`9F(ob7f[?&%rNv[=' );
-define( 'AUTH_SALT',         'W>wO/^RrW#rJHTz3Q*,wwaMvLUtZ9-6I1sVi7Xw1Zs:7n$F;QRIX`eE7_E{H_+8E' );
-define( 'SECURE_AUTH_SALT',  '_wa,3bMaHap5_VVQ4Tl0#O CPN{wgKt%aB?]|M{pA$nKYd/cn7Z2N(y-scgIqzc$' );
-define( 'LOGGED_IN_SALT',    'Wv.w$zi#FBetTT{$(6?xh*/ 0/Di7>U2]%:K51Am||lJs#G2eWadx|#{M@8&2ybE' );
-define( 'NONCE_SALT',        '[|%q<fnJa7vH}hx6PujWIW^%Ygqop[f2dFylQ0m{~PalSBfT%_F1jzbd&dFFI9X|' );
-define( 'WP_CACHE_KEY_SALT', 'BRP[{P[@3GA48.Aqt no8-wvt95k]1W+$tkw!cK<v)R->fez;At<K8b)KR({4ze|' );
-
-/**#@-*/
+define( 'DB_NAME', getenv( 'DB_NAME' ) );
+define( 'DB_USER', getenv( 'DB_USER' ) );
+define( 'DB_PASSWORD', getenv( 'DB_PASSWORD' ) );
+define( 'DB_HOST', getenv( 'DB_HOST' ) );
+define( 'DB_CHARSET', getenv( 'DB_CHARSET' ) );
+define( 'DB_COLLATE', getenv( 'DB_COLLATE' ) );
 
 /**
  * WordPress database table prefix.
@@ -80,7 +62,7 @@ if ( ! defined( 'WP_DEBUG_LOG' ) ) {
 }
 
 if ( ! defined( 'WP_ENVIRONMENT_TYPE' ) ) {
-	define( 'WP_ENVIRONMENT_TYPE', 'development' );
+	define( 'WP_ENVIRONMENT_TYPE', getenv( 'ENVIRONMENT' ) );
 }
 
 if ( ! defined( 'DISALLOW_FILE_EDIT' ) ) {
@@ -93,6 +75,10 @@ if ( ! defined( 'WP_AUTO_UPDATE_CORE' ) ) {
 
 if ( ! defined( 'WP_POST_REVISIONS' ) ) {
 	define( 'WP_POST_REVISIONS', false );
+}
+
+if ( ! defined( 'ACF_PRO_LICENSE' ) ) {
+	define( 'ACF_PRO_LICENSE', getenv( 'ACF_PRO_LICENSE' ) );
 }
 
 if ( ! defined( 'VILARE_ENABLE_WEBP_CONVERSION' ) ) {

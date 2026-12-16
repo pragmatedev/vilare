@@ -2,8 +2,9 @@ definitions:
   steps:
     - step: &lint
         name: Lint
-        image: pragmatedev/vitewp-docker
+        image: ghcr.io/pragmatedev/vilare:php8.5-node24
         script:
+          - export XDEBUG_MODE=off
           - cd wp-content/themes/vilare
           - composer install
           - yarn install

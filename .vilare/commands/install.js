@@ -1,11 +1,9 @@
-import chalk from 'chalk';
 import fs from 'fs';
 import path from 'path';
 import inquirer from 'inquirer';
 import shell from 'shelljs';
 import { Command } from 'commander';
-import { config } from '../utils.js';
-import { Controller as Database } from './database.js';
+import { config, envPath, readEnv, removeLines, replace, writeEnv } from '../utils.js';
 
 class Controller {
   constructor() {
@@ -72,25 +70,41 @@ class Controller {
     console.log();
 
     const files = fs.readdirSync(process.cwd())
-      .filter(entry => !['.DS_Store', '.git', 'README.md', 'init.sh'].includes(entry))
+      .filter(entry => !['.DS_Store', '.git', 'README.md', 'vilare.sh', 'docker-compose.yml', '.env'].includes(entry))
       .map(entry => ({
         source: `${process.cwd()}/${entry}`,
         destination: `${process.cwd()}/wp-content/themes/${data.slug}/${entry}`,
       }));
 
-    shell.exec(`sed -i '' '/^composer.lock$/d' "${process.cwd()}/.gitignore"`);
-    shell.exec(`sed -i '' '/^yarn.lock$/d' "${process.cwd()}/.gitignore"`);
+    removeLines(`${process.cwd()}/.gitignore`, ['composer.lock', 'yarn.lock']);
 
-    shell.exec(`sed -i '' "s|husky .husky|cd ../../.. \\&\\& husky wp-content/themes/${data.slug}/.husky|g" ${process.cwd()}/package.json`);
-    shell.exec(`sed -i '' "s|yarn lint-staged|cd wp-content/themes/${data.slug}\\\\nyarn lint-staged|" ${process.cwd()}/.husky/pre-commit`);
+    replace(`${process.cwd()}/package.json`, [
+      ['husky .husky', `cd ../../.. && husky wp-content/themes/${data.slug}/.husky`],
+    ]);
 
-    shell.exec(`sed -i '' "s|vilare/theme|${data.slug}/theme|g" ${process.cwd()}/composer.json`);
-    shell.exec(`sed -i '' "s|Vilare Theme|${data.name} Theme|g" ${process.cwd()}/composer.json`);
+    replace(`${process.cwd()}/.husky/pre-commit`, [
+      ['yarn lint-staged', 'docker compose exec -T -u www-data wordpress yarn lint-staged'],
+    ]);
 
-    shell.exec(`sed -i '' "s|Theme Name: Vilare|Theme Name: ${data.name}|g" ${process.cwd()}/resources/style.css`);
-    shell.exec(`sed -i '' "s|Description: Vilare Theme|Description: ${data.name} Theme|g" ${process.cwd()}/resources/style.css`);
-    shell.exec(`sed -i '' "s|Author: pragmatedev|Author: ${data.author}|g" ${process.cwd()}/resources/style.css`);
-    shell.exec(`sed -i '' "s|Author URI: https://pragmate.dev|Author URI: ${data.author_uri}|g" ${process.cwd()}/resources/style.css`);
+    replace(`${process.cwd()}/composer.json`, [
+      ['vilare/theme', `${data.slug}/theme`],
+      ['Vilare Theme', `${data.name} Theme`],
+    ]);
+
+    replace(`${process.cwd()}/resources/style.css`, [
+      ['Theme Name: Vilare', `Theme Name: ${data.name}`],
+      ['Description: Vilare Theme', `Description: ${data.name} Theme`],
+      ['Author: pragmatedev', `Author: ${data.author}`],
+      ['Author URI: https://pragmate.dev', `Author URI: ${data.author_uri}`],
+    ]);
+
+    replace(`${process.cwd()}/docker-compose.yml`, [
+      ['working_dir: /var/www/html\n', `working_dir: /var/www/html/wp-content/themes/${data.slug}\n`],
+      ...['wordpress', 'vite', 'database', 'mailer'].map(service => [
+        `  ${service}:\n    image:`,
+        `  ${service}:\n    container_name: ${data.slug}-${service}\n    image:`,
+      ]),
+    ]);
 
     fs.mkdirSync(`${process.cwd()}/wp-content/themes/${data.slug}`, { recursive: true });
 
@@ -104,16 +118,7 @@ class Controller {
     await this.htaccess();
     await this.core();
     await this.plugins();
-    await this.init();
     await this.repo();
-    await this.open();
-  }
-
-  async setup() {
-    await this.build();
-    await this.config();
-    await this.database();
-    await this.open();
   }
 
   async build() {
@@ -127,14 +132,14 @@ class Controller {
   async config() {
     console.log('🔑 Setting Up System Configuration\r\n');
 
-    fs.copyFileSync(`${this.templates.path}/configs/wp-config-db.php`, `${this.wordpress.path}/wp-config-db.php`);
+    const env = readEnv(envPath);
 
-    const inputs = await inquirer.prompt([
+    const questions = [
       {
         type: 'input',
         name: 'DB_NAME',
         message: 'DB_NAME: ',
-        default: `${this.theme.slug}.com`,
+        default: 'wordpress',
         validate: (value) => value ? true : 'value is required',
       },
       {
@@ -155,7 +160,7 @@ class Controller {
         type: 'input',
         name: 'DB_HOST',
         message: 'DB_HOST: ',
-        default: '127.0.0.1:3306',
+        default: 'database',
         validate: (value) => value ? true : 'value is required',
       },
       {
@@ -176,7 +181,7 @@ class Controller {
         type: 'input',
         name: 'DOMAIN_LOCAL',
         message: 'DOMAIN_LOCAL: ',
-        default: `https://${this.theme.slug}.test`,
+        default: `http://localhost:${process.env.WORDPRESS_PORT || 8800}`,
         validate: (value) => value ? true : 'value is required',
       },
       {
@@ -198,13 +203,21 @@ class Controller {
         name: 'ACF_PRO_LICENSE',
         message: 'ACF_PRO_LICENSE: ',
       },
-    ]);
+    ];
+
+    const inputs = await inquirer.prompt(questions.map(question => ({
+      ...question,
+      default: env[question.name] || question.default,
+    })));
 
     console.log();
 
-    for (const key in inputs) {
-      shell.exec(`sed -i '' "s|define( '${key}', '' );|define( '${key}', '${inputs[key]}' );|g" ${path.resolve(this.wordpress.path, 'wp-config-db.php')}`);
-    }
+    const values = { ...env, ...inputs };
+
+    fs.copyFileSync(`${this.templates.path}/configs/env`, `${this.wordpress.path}/.env.example`);
+    writeEnv(envPath, `${this.templates.path}/configs/env`, values);
+
+    Object.assign(process.env, values);
   }
 
   async htaccess() {
@@ -216,7 +229,10 @@ class Controller {
     fs.copyFileSync(`${this.templates.path}/configs/htaccess`, `${this.wordpress.path}/.htaccess`);
     fs.copyFileSync(`${this.templates.path}/configs/htpasswd`, `${this.wordpress.path}/.htpasswd`);
 
-    shell.exec(`sed -i '' "s|example.test|${domains.local}|g; s|example.com|${domains.prod}|g" ${path.resolve(this.wordpress.path, '.htaccess')}`);
+    replace(`${this.wordpress.path}/.htaccess`, [
+      ['example.test', domains.local],
+      ['example.com', domains.prod],
+    ]);
   }
 
   async core() {
@@ -266,9 +282,8 @@ class Controller {
     fs.copyFileSync(`${this.templates.path}/configs/wp-cli.yml`, `${this.wordpress.path}/wp-cli.yml`);
 
     shell.exec(`wp core download --path=${this.wordpress.path}`);
-    shell.exec('wp config shuffle-salts');
     shell.exec('wp db reset --yes');
-    shell.exec(`wp core install --url=${await config('DOMAIN_LOCAL')} --title=${site.title} --admin_user=${site.username} --admin_password=${site.password} --admin_email="${site.email}" --skip-email`);
+    shell.exec(`wp core install --url="${await config('DOMAIN_LOCAL')}" --title="${site.title}" --admin_user="${site.username}" --admin_password="${site.password}" --admin_email="${site.email}" --skip-email`);
     shell.exec('wp user update 1 --first_name=Dev --last_name=Team');
     shell.exec('wp user meta update 1 show_welcome_panel 0');
     shell.exec('wp post delete 3 --force');
@@ -295,6 +310,7 @@ class Controller {
 
     fs.copyFileSync(`${this.templates.path}/configs/phpcs.xml.dist`, `${this.wordpress.path}/phpcs.xml.dist`);
     fs.copyFileSync(`${this.templates.path}/configs/gitignore`, `${this.wordpress.path}/.gitignore`);
+    fs.copyFileSync(`${this.templates.path}/configs/gitattributes`, `${this.wordpress.path}/.gitattributes`);
     fs.unlinkSync(`${this.wordpress.path}/wp-cli.yml`);
 
     console.log();
@@ -336,10 +352,10 @@ class Controller {
     console.log();
 
     if (inputs.plugins.includes('advanced-custom-fields')) {
-      if (await config('ACF_PRO_LICENSE', false)) {
-        shell.exec(`git clone git@bitbucket.org:coditive/advanced-custom-fields-pro.git ${this.wordpress.path}/wp-content/plugins/advanced-custom-fields-pro`);
-        shell.exec(`rm -rf ${this.wordpress.path}/wp-content/plugins/advanced-custom-fields-pro/.git`);
-        shell.exec('wp plugin activate advanced-custom-fields-pro');
+      const license = await config('ACF_PRO_LICENSE', false);
+
+      if (license) {
+        shell.exec(`wp plugin install "https://connect.advancedcustomfields.com/v2/plugins/download?p=pro&k=${license}" --activate`);
       } else {
         shell.exec('wp plugin install https://advancedcustomfields.com/latest/ --activate');
       }
@@ -375,12 +391,6 @@ class Controller {
     console.log();
   }
 
-  async init() {
-    fs.unlinkSync(`${this.wordpress.path}/init.sh`);
-    fs.copyFileSync(`${this.templates.path}/configs/init-repository.sh`, `${this.wordpress.path}/init.sh`);
-    shell.exec(`sed -i '' "s|themes/vilare|themes/${this.theme.slug}|g" ${this.wordpress.path}/init.sh`);
-  }
-
   async repo() {
     console.log('🔄 Setting Up Repository \r\n');
 
@@ -399,70 +409,26 @@ class Controller {
 
     if (remote.includes('bitbucket')) {
       fs.copyFileSync(`${this.templates.path}/pipelines/bitbucket-pipelines.yml`, `${this.wordpress.path}/bitbucket-pipelines.yml`);
-      shell.exec(`sed -i '' 's/vilare/${this.theme.slug}/g' "${this.wordpress.path}/bitbucket-pipelines.yml"`);
+      replace(`${this.wordpress.path}/bitbucket-pipelines.yml`, [['vilare', this.theme.slug]]);
     }
 
     if (remote.includes('github')) {
       fs.mkdirSync(`${this.wordpress.path}/.github/workflows`, { recursive: true });
       fs.copyFileSync(`${this.templates.path}/pipelines/github-deploy.yml`, `${this.wordpress.path}/.github/workflows/deploy.yml`);
       fs.copyFileSync(`${this.templates.path}/pipelines/github-lint.yml`, `${this.wordpress.path}/.github/workflows/lint.yml`);
-      shell.exec(`sed -i '' 's/vilare/${this.theme.slug}/g' ${this.wordpress.path}/.github/workflows/deploy.yml`);
-      shell.exec(`sed -i '' 's/vilare/${this.theme.slug}/g' ${this.wordpress.path}/.github/workflows/lint.yml`);
+      replace(`${this.wordpress.path}/.github/workflows/deploy.yml`, [['vilare', this.theme.slug]]);
+      replace(`${this.wordpress.path}/.github/workflows/lint.yml`, [['vilare', this.theme.slug]]);
     }
 
-    shell.exec('git init');
-    shell.exec('git checkout -b master');
-
-    shell.exec('git add .');
-    shell.exec('git commit -m "install wordpress"', { silent: true });
-
-    shell.exec('git checkout -b develop');
+    shell.exec('git init --initial-branch=master --quiet');
 
     if (remote) {
       shell.exec(`git remote add origin ${remote}`);
-      shell.exec('git push -u origin master');
-      shell.exec('git push -u origin develop');
     }
 
     shell.cd(this.theme.path);
 
     console.log();
-  }
-
-  async database() {
-    console.log('📂 Setting Up WordPress Database\r\n');
-
-    const database = new Database();
-
-    if (!fs.existsSync(`${this.wordpress.path}/db.sql.gz`)) {
-      await inquirer.prompt([
-        {
-          type: 'input',
-          name: 'confirm',
-          message: `Put the ${chalk.green('db.sql.gz')} file in the ${chalk.green(this.wordpress.path)} and press enter...`,
-          validate: (value) => fs.existsSync(`${this.wordpress.path}/db.sql.gz`) ? true : 'db.sql.gz file not found',
-        },
-      ]);
-    }
-
-    const { environment } = await inquirer.prompt({
-      type: 'select',
-      name: 'environment',
-      message: 'Choose database source:',
-      choices: ['local', 'staging', 'production'],
-    });
-
-    console.log();
-
-    await database.import(environment);
-
-    console.log();
-  }
-
-  async open() {
-    shell.exec(`open ${await config('DOMAIN_LOCAL')}/demo/`);
-    console.log();
-    console.log(chalk.green('Success:'), `Opened ${await config('DOMAIN_LOCAL')}`);
   }
 }
 
@@ -473,15 +439,12 @@ export const install = () => {
   program
     .description('install project')
     .option('-p, --prepare', 'prepare project installation')
-    .option('-s, --setup', 'setup project installation')
     .action(async(options) => {
       try {
         if (options.prepare) {
-          controller.prepare();
-        } else if (options.setup) {
-          controller.setup();
+          await controller.prepare();
         } else {
-          controller.install();
+          await controller.install();
         }
       } catch (error) {
         program.error(error);

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
-import vilare from './.vilare/vite';
-import copy from './.vilare/vite/copy';
+import vilare from './.vilare/vite/index.js';
+import copy from './.vilare/vite/copy.js';
 
 export default defineConfig({
   build: {

@@ -3,6 +3,7 @@ RewriteEngine On
 # BASIC | Redirect to https
 <IfModule mod_rewrite.c>	
     RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 
@@ -33,7 +34,7 @@ RewriteEngine On
 </IfModule>
 
 # SECURITY | Protect system files
-<FilesMatch ".htaccess|readme.html|license.txt|readme.txt|readme.md|wp-config.php|wp-config-db.php">
+<FilesMatch ".htaccess|readme.html|license.txt|readme.txt|readme.md|wp-config.php|\.env">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

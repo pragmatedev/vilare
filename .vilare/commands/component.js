@@ -4,6 +4,7 @@ import inquirer from 'inquirer';
 import shell from 'shelljs';
 import { camelCase, kebabCase, snakeCase, startCase, upperFirst } from 'lodash-es';
 import { Command } from 'commander';
+import { replace } from '../utils.js';
 
 class Controller {
   constructor() {
@@ -89,14 +90,14 @@ class Controller {
 
       fs.copyFileSync(file.source, file.destination);
 
-      shell.exec(`sed -i '' "s|base|${config.id}|g" ${file.destination}`);
-      shell.exec(`sed -i '' "s|Base|${config.name}|g" ${file.destination}`);
-
-      shell.exec(`sed -i '' "s|setTitle('${config.name}')|setTitle('${config.title}')|g" ${file.destination}`);
-      shell.exec(`sed -i '' "s|'title' => '${config.name}'|'title' => '${config.title}'|g" ${file.destination}`);
-      shell.exec(`sed -i '' 's|"title": "${config.name}"|"title": "${config.title}"|g' ${file.destination}`);
-
-      shell.exec(`sed -i '' "s|_${config.id}|_${snakeCase(config.id)}|g" ${file.destination}`);
+      replace(file.destination, [
+        ['base', config.id],
+        ['Base', config.name],
+        [`setTitle('${config.name}')`, `setTitle('${config.title}')`],
+        [`'title' => '${config.name}'`, `'title' => '${config.title}'`],
+        [`"title": "${config.name}"`, `"title": "${config.title}"`],
+        [`_${config.id}`, `_${snakeCase(config.id)}`],
+      ]);
     }
 
     console.log(`✅ ${config.title} ${config.type} created successfully`);

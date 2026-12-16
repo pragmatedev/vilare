@@ -1,0 +1,69 @@
+services:
+  wordpress:
+    image: ghcr.io/pragmatedev/vilare:php${PHP_VERSION:-8.5}-node${NODE_VERSION:-24}
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    ports:
+      - 127.0.0.1:${WORDPRESS_PORT:-8800}:80
+      - 127.0.0.1:${VITE_PORT:-8802}:${VITE_PORT:-8802}
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DOMAIN_LOCAL: ${DOMAIN_LOCAL:-http://localhost:${WORDPRESS_PORT:-8800}}
+      DB_NAME: ${DB_NAME:-wordpress}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      DB_HOST: ${DB_HOST:-database}
+      DB_CHARSET: ${DB_CHARSET:-utf8mb4}
+      DB_COLLATE: ${DB_COLLATE:-utf8mb4_general_ci}
+      ACF_PRO_LICENSE: ${ACF_PRO_LICENSE:-}
+      WORDPRESS_PORT: ${WORDPRESS_PORT:-8800}
+      VITE_PORT: ${VITE_PORT:-8802}
+      MAIL_HOST: mailer
+      MAIL_PORT: 1025
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      database:
+        condition: service_healthy
+
+  vite:
+    image: ghcr.io/pragmatedev/vilare:php${PHP_VERSION:-8.5}-node${NODE_VERSION:-24}
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    command: runuser -u www-data -- sh -c "composer install && yarn install && yarn build && yarn dev"
+    environment:
+      DOMAIN_LOCAL: ${DOMAIN_LOCAL:-http://localhost:${WORDPRESS_PORT:-8800}}
+      VITE_HOST: 0.0.0.0
+      VITE_PORT: ${VITE_PORT:-8802}
+    network_mode: service:wordpress
+    healthcheck:
+      test: curl -so /dev/null http://localhost:$$VITE_PORT
+      interval: 2s
+      timeout: 5s
+      start_period: 10m
+    depends_on:
+      - wordpress
+
+  database:
+    image: mysql:8.4
+    volumes:
+      - database:/var/lib/mysql
+    ports:
+      - 127.0.0.1:${MYSQL_PORT:-8801}:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mailer:
+    image: axllent/mailpit
+    ports:
+      - 127.0.0.1:${MAILER_PORT:-8803}:8025
+
+volumes:
+  database:

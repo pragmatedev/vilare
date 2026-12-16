@@ -5,7 +5,9 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     container:
-      image: pragmatedev/vitewp-docker
+      image: ghcr.io/pragmatedev/vilare:php8.5-node24
+      env:
+        XDEBUG_MODE: 'off'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6

@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import inquirer from 'inquirer';
-import shell from 'shelljs';
 import { Command } from 'commander';
+import { replace } from '../utils.js';
 
 class Controller {
   constructor() {
@@ -79,8 +79,10 @@ class Controller {
     }
 
     fs.copyFileSync(`${this.templates.path}/models/Article.php`, `${this.theme.path}/app/${config.title}.php`);
-    shell.exec(`sed -i '' "s|Article|${config.title}|g" ${this.theme.path}/app/${config.title}.php`);
-    shell.exec(`sed -i '' "s|article|${config.id}|g" ${this.theme.path}/app/${config.title}.php`);
+    replace(`${this.theme.path}/app/${config.title}.php`, [
+      ['Article', config.title],
+      ['article', config.id],
+    ]);
 
     console.log(`✅ ${config.title} model created successfully`);
   }

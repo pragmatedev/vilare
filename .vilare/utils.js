@@ -1,52 +1,42 @@
 import dotenv from 'dotenv';
 import fs from 'fs';
+import path from 'path';
 import inquirer from 'inquirer';
 
+export const envPath = path.resolve(process.cwd(), '../../../.env');
+
+dotenv.config({ path: envPath, quiet: true });
+
+export const readEnv = (file) => {
+  return fs.existsSync(file) ? dotenv.parse(fs.readFileSync(file)) : {};
+};
+
+export const writeEnv = (file, template, values) => {
+  const keys = new Set();
+
+  const lines = fs.readFileSync(template, 'utf8').split('\n').map((line) => {
+    const [key] = line.split('=');
+
+    if (!line.includes('=') || !(key in values)) {
+      return line;
+    }
+
+    keys.add(key);
+
+    return `${key}='${values[key]}'`;
+  });
+
+  for (const [key, value] of Object.entries(values)) {
+    if (!keys.has(key)) {
+      lines.push(`${key}='${value}'`);
+    }
+  }
+
+  fs.writeFileSync(file, lines.join('\n'));
+};
+
 export const config = async(name, ask = true) => {
-  let configPath = '';
-  let value = '';
-
-  if (fs.existsSync(`${process.cwd()}/wp-config-db.php`)) {
-    configPath = `${process.cwd()}/wp-config-db.php`;
-  } else if (fs.existsSync(`${process.cwd()}/../../../wp-config-db.php`)) {
-    configPath = `${process.cwd()}/../../../wp-config-db.php`;
-  }
-
-  if (fs.existsSync(configPath)) {
-    const configContent = fs.readFileSync(configPath, 'utf8');
-
-    const defineRegex = /define\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*['"`]([^'"`]*)['"`]\s*\)/g;
-    const config = {};
-
-    let match;
-
-    while ((match = defineRegex.exec(configContent)) !== null) {
-      const [, key, value] = match;
-      config[key] = value;
-    }
-
-    if (name in config) {
-      value = config[name].trim();
-    } else if (name in process.env) {
-      value = process.env[name].trim();
-    }
-  }
-
-  if (!value) {
-    if (process.env[name]) {
-      value = process.env[name].trim();
-    } else {
-      if (fs.existsSync(`${process.cwd()}/.env`)) {
-        dotenv.config({ path: `${process.cwd()}/.env`, quiet: true });
-      } else if (fs.existsSync(`${process.cwd()}/../../../.env`)) {
-        dotenv.config({ path: `${process.cwd()}/../../../.env`, quiet: true });
-      }
-
-      if (name in process.env) {
-        value = process.env[name].trim();
-      }
-    }
-  }
+  const value = process.env[name]?.trim() || '';
 
   if (!value && ask) {
     const data = await inquirer.prompt([
@@ -86,4 +76,23 @@ export const isUrl = (value) => {
   } catch (e) {
     return false;
   }
+};
+
+export const replace = (file, replacements) => {
+  let content = fs.readFileSync(file, 'utf8');
+
+  for (const [search, value] of replacements) {
+    content = content.replaceAll(search, value);
+  }
+
+  fs.writeFileSync(file, content);
+};
+
+export const removeLines = (file, lines) => {
+  const content = fs.readFileSync(file, 'utf8')
+    .split('\n')
+    .filter(line => !lines.includes(line))
+    .join('\n');
+
+  fs.writeFileSync(file, content);
 };

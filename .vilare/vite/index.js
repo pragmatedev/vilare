@@ -58,6 +58,9 @@ export default function() {
         },
 
         server: {
+          host: process.env.VITE_HOST,
+          port: Number(process.env.VITE_PORT) || undefined,
+          strictPort: !!process.env.VITE_PORT,
           cors: {
             origin: process.env.NODE_ENV !== 'production' ? await plugin.domain() : '',
           },

@@ -2,12 +2,11 @@
 
 Here are the steps that should be performed when initializing a new WordPress project.
 
-1.  Clone the starter repository: `git clone git@github.com:pragmatedev/vilare.git vilare.com`
-2.  Prepare the local environment:
-    1.  Create local server with PHP 8.4 and MySQL 8.4.
-    2.  Create a new database for the project: `vilare.com`
-    3.  Assign a new domain to the project with SSL: `https://vilare.test`
-3.  In the terminal, go to the project root and run `./init.sh`.
+1.  Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+2.  Clone the starter repository: `git clone git@github.com:pragmatedev/vilare.git vilare.com`
+3.  In the terminal, go to the project root and run `./vilare.sh init`.
+
+The script starts the local environment in Docker with PHP 8.5, Node 24 and MySQL 8.4, installs WordPress and commits it to a new repository. The site runs at `http://localhost:8800`.
 
 🎥 https://youtu.be/38ppFXgkIRk
 
@@ -15,15 +14,23 @@ Here are the steps that should be performed when initializing a new WordPress pr
 
 Here are the steps that should be performed when initializing an ongoing WordPress project.
 
-1.  Clone the project repository: `git clone git@github.com:pragmatedev/vilare.com.git`
-2.  Prepare the local environment:
-    1.  Create local server with PHP 8.4 and MySQL 8.4.
-    2.  Create a new database for the project: `vilare.com`
-    3.  Assign a new domain to the project with SSL: `https://vilare.test`
-3.  In the terminal, go to the project root and run `./init.sh`.
-4.  Download the `wp-content/uploads` to your local environment from the remote.
+1.  Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+2.  Clone the project repository: `git clone git@github.com:pragmatedev/vilare.com.git`
+3.  In the terminal, go to the project root and run `./vilare.sh start`.
+4.  Put `db.sql.gz` in the project root and import it with `./vilare.sh vilare database`.
+5.  Download the `wp-content/uploads` to your local environment from the remote.
+
+The first start installs the dependencies, so the site may need a moment before it loads. To use settings other than the defaults, copy `.env.example` to `.env` and edit it before starting.
 
 🎥 https://youtu.be/BP8Aw5ZMn1A
+
+## Environment
+
+The project runs in Docker with the [Vilare image](https://github.com/pragmatedev/vilare-docker), defined in `docker-compose.yml`. The `./vilare.sh` script runs the everyday tasks, such as starting the environment with Vite and HMR, and lists them all when run on its own. 
+
+- WordPress: `http://localhost:8800`
+- MailPit: `http://localhost:8803`
+- Database: `127.0.0.1:8801`
 
 ## Commands
 
