@@ -31,6 +31,12 @@ You can work on the theme in two ways. On its own, it works like any Node projec
 | phpMyAdmin | `http://localhost:3307`   | browse and edit the database            |
 | Database   | `127.0.0.1:3306`          | connect from a database app on your Mac |
 
+## Database
+
+Projects don't share their real database. Instead, `pnpm vilare database snapshot make` saves a copy without personal data to `.vilare/snapshots/db.sql.gz`, and you commit it with the code. Teammates then load it into their own site by running `pnpm vilare database snapshot load`.
+
+In a snapshot, every user's login is user and their ID, and the password is `test1234`. Images that are missing from the uploads folder show as a grey placeholder, so pages still look right.
+
 ## Commands
 
 The project uses [Vite](https://pragmate.dev/wordpress/vite/integration/) as a bundler and development server with [HMR and Hot Reload](https://pragmate.dev/wordpress/vite/integration/#_4-bundling-improves-development-experience) features.
@@ -48,6 +54,7 @@ The project uses `vilare` CLI tool to enhance development operations.
 - `pnpm vilare database` - Manages database operations.
 - `pnpm vilare component` - Manages components operations.
 - `pnpm vilare test` - Manages testing operations.
+- `pnpm vilare skills` - Manages agent skills.
 - `pnpm vilare release` - Creates production package.
 - `pnpm vilare deploy` - Deploys release package.
 

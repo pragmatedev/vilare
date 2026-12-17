@@ -20,7 +20,7 @@
     "translate": "pnpm build && pnpm translate:build",
     "translate:build": "wp i18n make-pot . resources/lang.pot --include=\"app,dist,inc,resources/*.php\" --skip-audit",
     "translate:json": "wp i18n make-json ../../languages/themes --pretty-print --no-purge --quiet",
-    "updates": "pnpm update --interactive --latest && composer upgrade --lock && composer bump",
+    "updates": "pnpm update --interactive --latest && composer update --with-all-dependencies && composer bump",
     "vilare": "node .vilare/index.js",
     "postinstall": "cd .vilare && pnpm install",
     "prepare": "husky .husky"

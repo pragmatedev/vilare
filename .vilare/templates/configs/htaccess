@@ -13,6 +13,13 @@ RewriteEngine On
     RewriteRule ^(.*)$ https://example.com/$1 [L,R=301]
 </IfModule>
 
+# BASIC | Placeholder for missing images in local env
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_HOST} ^((.+\.)?localhost|127\.0\.0\.1|example.test)(:[0-9]+)?$
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^wp-content/uploads/.+\.(jpe?g|png|gif|webp|avif|svg)$ wp-content/themes/vilare/.vilare/assets/placeholder.svg [L,NC]
+</IfModule>
+
 # BASIC | Redirect images for local env
 <IfModule _mod_rewrite.c>
     RewriteCond %{HTTP_HOST} ^example.test

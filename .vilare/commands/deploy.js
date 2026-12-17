@@ -62,7 +62,6 @@ class Controller {
         shell.exec(`cp -R "${this.wordpress.path}/wp-admin" "${this.output.path}"`);
         shell.exec(`cp -R "${this.wordpress.path}/wp-includes" "${this.output.path}"`);
         shell.exec(`cp -R "${this.wordpress.path}/wp-content/plugins" "${this.output.path}/wp-content/plugins"`);
-        shell.exec(`cp -R "${this.wordpress.path}/wp-content/themes/twentytwentyfive" "${this.output.path}/wp-content/themes"`);
         shell.exec(`cp "${this.wordpress.path}/wp-content/themes/index.php" "${this.output.path}/wp-content/themes"`);
         shell.exec(`cp "${this.wordpress.path}/wp-content/index.php" "${this.output.path}/wp-content"`);
         shell.exec(`cp "${this.wordpress.path}/index.php" "${this.output.path}"`);
@@ -170,7 +169,6 @@ class Controller {
         shell.exec(`cp -R "${this.wordpress.path}/wp-admin" "${this.output.path}/${connection.root}"`);
         shell.exec(`cp -R "${this.wordpress.path}/wp-includes" "${this.output.path}/${connection.root}"`);
         shell.exec(`cp -R "${this.wordpress.path}/wp-content/plugins" "${this.output.path}/${connection.root}/wp-content/plugins"`);
-        shell.exec(`cp -R "${this.wordpress.path}/wp-content/themes/twentytwentyfive" "${this.output.path}/${connection.root}/wp-content/themes"`);
         shell.exec(`cp "${this.wordpress.path}/wp-content/themes/index.php" "${this.output.path}/${connection.root}/wp-content/themes"`);
         shell.exec(`cp "${this.wordpress.path}/wp-content/index.php" "${this.output.path}/${connection.root}/wp-content"`);
         shell.exec(`cp "${this.wordpress.path}/index.php" "${this.output.path}/${connection.root}"`);

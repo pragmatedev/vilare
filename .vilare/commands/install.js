@@ -4,6 +4,7 @@ import inquirer from 'inquirer';
 import shell from 'shelljs';
 import { Command } from 'commander';
 import { config, envPath, readEnv, removeLines, replace, writeEnv } from '../utils.js';
+import { Controller as Skills } from './skills.js';
 
 class Controller {
   constructor() {
@@ -120,6 +121,8 @@ class Controller {
     await this.core();
     await this.plugins();
     await this.repo();
+
+    new Skills().init();
   }
 
   async activate() {
@@ -236,6 +239,7 @@ class Controller {
     replace(`${this.wordpress.path}/.htaccess`, [
       ['example.test', domains.local],
       ['example.com', domains.prod],
+      ['themes/vilare', `themes/${this.theme.slug}`],
     ]);
   }
 
@@ -294,7 +298,7 @@ class Controller {
     shell.exec('wp post update 2 --post_title=Homepage --post_name=homepage');
     shell.exec('wp term update category 1 --name=News --slug=news');
     shell.exec('wp plugin delete hello akismet');
-    shell.exec('wp theme delete twentytwentythree twentytwentyfour twentytwentyfive');
+    shell.exec('wp theme delete ipsum twentytwentythree twentytwentyfour twentytwentyfive');
     shell.exec('wp comment delete 1 --force');
     shell.exec('wp option set blog_public 0');
     shell.exec('wp option update show_on_front page');
