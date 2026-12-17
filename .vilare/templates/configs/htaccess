@@ -3,7 +3,7 @@ RewriteEngine On
 # BASIC | Redirect to https
 <IfModule mod_rewrite.c>	
     RewriteCond %{HTTPS} off
-    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+    RewriteCond %{HTTP_HOST} !^((.+\.)?localhost|127\.0\.0\.1)(:[0-9]+)?$
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 

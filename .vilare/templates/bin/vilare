@@ -1,0 +1,14 @@
+#!/bin/bash
+
+dir=$PWD
+
+while [ "$dir" != / ]; do
+  if [ -f "$dir/vilare.sh" ]; then
+    exec "$dir/vilare.sh" "$@"
+  fi
+
+  dir=$(dirname "$dir")
+done
+
+echo "No vilare.sh found in this folder or above."
+exit 1

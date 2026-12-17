@@ -20,12 +20,12 @@
  */
 
 // ** Database settings - You can get this info from your web host ** //
-define( 'DB_NAME', getenv( 'DB_NAME' ) );
-define( 'DB_USER', getenv( 'DB_USER' ) );
-define( 'DB_PASSWORD', getenv( 'DB_PASSWORD' ) );
-define( 'DB_HOST', getenv( 'DB_HOST' ) );
-define( 'DB_CHARSET', getenv( 'DB_CHARSET' ) );
-define( 'DB_COLLATE', getenv( 'DB_COLLATE' ) );
+define( 'DB_NAME', getenv( 'DATABASE_NAME' ) );
+define( 'DB_USER', getenv( 'DATABASE_USER' ) );
+define( 'DB_PASSWORD', getenv( 'DATABASE_PASSWORD' ) );
+define( 'DB_HOST', getenv( 'DATABASE_HOST' ) );
+define( 'DB_CHARSET', getenv( 'DATABASE_CHARSET' ) );
+define( 'DB_COLLATE', getenv( 'DATABASE_COLLATE' ) );
 
 /**
  * WordPress database table prefix.

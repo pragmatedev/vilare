@@ -6,9 +6,7 @@ Here are the steps that should be performed when initializing a new WordPress pr
 2.  Clone the starter repository: `git clone git@github.com:pragmatedev/vilare.git vilare.com`
 3.  In the terminal, go to the project root and run `./vilare.sh init`.
 
-The script starts the local environment in Docker with PHP 8.5, Node 24 and MySQL 8.4, installs WordPress and commits it to a new repository. The site runs at `http://localhost:8800`.
-
-🎥 https://youtu.be/38ppFXgkIRk
+The script starts the local environment in Docker with PHP 8.5, Node 24 and MySQL 8.4, installs WordPress and commits it to a new repository. The site runs at `http://<slug>.localhost`.
 
 ## Installation
 
@@ -17,40 +15,41 @@ Here are the steps that should be performed when initializing an ongoing WordPre
 1.  Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 2.  Clone the project repository: `git clone git@github.com:pragmatedev/vilare.com.git`
 3.  In the terminal, go to the project root and run `./vilare.sh start`.
-4.  Put `db.sql.gz` in the project root and import it with `./vilare.sh vilare database`.
+4.  Put `db.sql.gz` in the project root and import it with `./vilare.sh cli database`.
 5.  Download the `wp-content/uploads` to your local environment from the remote.
 
 The first start installs the dependencies, so the site may need a moment before it loads. To use settings other than the defaults, copy `.env.example` to `.env` and edit it before starting.
 
-🎥 https://youtu.be/BP8Aw5ZMn1A
-
 ## Environment
 
-The project runs in Docker with the [Vilare image](https://github.com/pragmatedev/vilare-docker), defined in `docker-compose.yml`. The `./vilare.sh` script runs the everyday tasks, such as starting the environment with Vite and HMR, and lists them all when run on its own. 
+You can work on the theme in two ways. On its own, it works like any Node project inside a WordPress site you already have, and `pnpm dev` starts Vite. With Docker, one `vilare.sh` command runs the whole site.
 
-- WordPress: `http://localhost:8800`
-- MailPit: `http://localhost:8803`
-- Database: `127.0.0.1:8801`
+| Service    | Address                   | Purpose                                 |
+| ---------- | ------------------------- | --------------------------------------- |
+| WordPress  | `http://<slug>.localhost` | the site you are working on             |
+| Mailpit    | `http://localhost:8025`   | emails sent by the site                 |
+| phpMyAdmin | `http://localhost:3307`   | browse and edit the database            |
+| Database   | `127.0.0.1:3306`          | connect from a database app on your Mac |
 
 ## Commands
 
 The project uses [Vite](https://pragmate.dev/wordpress/vite/integration/) as a bundler and development server with [HMR and Hot Reload](https://pragmate.dev/wordpress/vite/integration/#_4-bundling-improves-development-experience) features.
 
-- `yarn dev` - Starts the development server \[[🔗](https://pragmate.dev/wordpress/vite/integration/#_4-bundling-improves-development-experience)\].
-- `yarn build` - Builds theme assets in production mode \[[🔗](https://pragmate.dev/wordpress/vite/integration/#_2-bundling-improves-application-performance)\] \[[🔗](https://pragmate.dev/wordpress/vite/integration/#_3-bundling-improves-old-browsers-support)\].
-- `yarn lint` - Checks codebase for meeting defined coding standards.
-- `yarn format` - Formats codebase to meet defined coding standards.
-- `yarn translate` - Generates `lang.pot` file in the theme resources.
-- `yarn vilare` - Runs theme CLI tools.
+- `pnpm dev` - Starts the development server \[[🔗](https://pragmate.dev/wordpress/vite/integration/#_4-bundling-improves-development-experience)\].
+- `pnpm build` - Builds theme assets in production mode \[[🔗](https://pragmate.dev/wordpress/vite/integration/#_2-bundling-improves-application-performance)\] \[[🔗](https://pragmate.dev/wordpress/vite/integration/#_3-bundling-improves-old-browsers-support)\].
+- `pnpm lint` - Checks codebase for meeting defined coding standards.
+- `pnpm format` - Formats codebase to meet defined coding standards.
+- `pnpm translate` - Generates `lang.pot` file in the theme resources.
+- `pnpm vilare` - Runs theme CLI tools.
 
 The project uses `vilare` CLI tool to enhance development operations.
 
-- `yarn vilare --help` - Displays help for a CLI tool.
-- `yarn vilare database` - Manages database operations.
-- `yarn vilare component` - Manages components operations.
-- `yarn vilare test` - Manages testing operations.
-- `yarn vilare release` - Creates production package.
-- `yarn vilare deploy` - Deploys release package.
+- `pnpm vilare --help` - Displays help for a CLI tool.
+- `pnpm vilare database` - Manages database operations.
+- `pnpm vilare component` - Manages components operations.
+- `pnpm vilare test` - Manages testing operations.
+- `pnpm vilare release` - Creates production package.
+- `pnpm vilare deploy` - Deploys release package.
 
 🎥 https://youtu.be/1CXuoyRYb98
 
@@ -74,7 +73,7 @@ The project uses `vilare` CLI tool to enhance development operations.
 ### Development
 
 - Single components should be developed on the [/playground/](https://vilare.com/playground/) template.
-- Before approaching Pull Requests, Lighthouse tests should be performed using the `yarn vilare test psi` command, which checks the `/playground/` page with component and highlights any issues. **Any problems directly related to the component must be addressed before proceeding to the next steps.**
+- Before approaching Pull Requests, Lighthouse tests should be performed using the `pnpm vilare test psi` command, which checks the `/playground/` page with component and highlights any issues. **Any problems directly related to the component must be addressed before proceeding to the next steps.**
 - After approving Pull Requests, the staging server should be updated, and the new block should be added to the [/demo/](https://vilare.com/demo/) template that lists all the custom blocks, allowing the team to access them in one place.
 
 ### Code Review
@@ -83,7 +82,7 @@ The project uses `vilare` CLI tool to enhance development operations.
 - Each Pull Request must meet the following requirements before merging:
   - It must pass the coding standard checks defined in Github Actions / Bitbucket Pipelines.
   - It should include Toggl, Basecamp, Preview links in the description.
-  - It should include screenshots from Lighthouse tests performed by `yarn vilare test psi` command.
+  - It should include screenshots from Lighthouse tests performed by `pnpm vilare test psi` command.
     - There should be not not any accessibility issues related to the specific feature.
     - There should be not not any performance issues related to the specific feature.
   - It should have at least one approval from the project leader.
@@ -98,21 +97,21 @@ The project is created using a [component-driven](https://pragmate.dev/architect
 
 Components are the smallest units used to build websites supported by [Laravel Blade](https://laravel.com/docs/12.x/blade#rendering-components). They are available throughout the website and should include only the most basic functionalities to maintain simplicity.
 
-- Creation: `yarn vilare component create --type=component --id=button`
+- Creation: `pnpm vilare component create --type=component --id=button`
 - Usage: `<x-button />`
 
 ### Block
 
 Blocks are larger units integrated with [ACF and Gutenberg](https://www.advancedcustomfields.com/resources/blocks/), used to define the layout of the website. They can include more complex functionalities and utilize granular components. When possible, blocks should use [InnerBlocks](https://www.advancedcustomfields.com/resources/acf-blocks-using-innerblocks-and-parent-child-relationships/) to provide flexibility for clients and should [utilize container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries) instead of traditional media queries.
 
-- Creation: `yarn vilare component create --type=block --id=newsletter`
+- Creation: `pnpm vilare component create --type=block --id=newsletter`
 - Usage: `{!! block('newsletter')->render(['title' => 'custom title']) !!}`
 
 ### Template
 
 Templates are the largest components. Those defined in the theme are automatically resolved and rendered by WordPress.
 
-- Creation: `yarn vilare component create --type=template --id=article`
+- Creation: `pnpm vilare component create --type=template --id=article`
 - Usage: Choose page template from WordPress admin panel.
 
 ### Example
@@ -124,7 +123,7 @@ Templates are the largest components. Those defined in the theme are automatical
     4.  [Styles](https://github.com/pragmatedev/vilare/blob/master/.vilare/templates/blocks/base/style.scss): Used for defining visual layer.
     5.  [ACF Fields](https://github.com/pragmatedev/vilare/blob/master/resources/fields/group_67a362c847851.json): Block fields saved with [Local JSON](https://www.advancedcustomfields.com/resources/local-json/) implementing [block schema](https://github.com/pragmatedev/vilare/blob/master/.vilare/templates/blocks/base/Base.php#L13-L17) for Gutenberg.
 2.  Block Creation
-    1.  Use the `yarn vilare component create --type=block --id=newsletter` command in the theme's root. The command will create a new block and automatically load it into the system. You might need to restart your development server.
+    1.  Use the `pnpm vilare component create --type=block --id=newsletter` command in the theme's root. The command will create a new block and automatically load it into the system.
     2.  Define the [block schema](https://github.com/pragmatedev/vilare/blob/master/.vilare/templates/blocks/base/Base.php#L13-L17) and fill it with the [default values](https://github.com/pragmatedev/vilare/blob/master/.vilare/templates/blocks/base/Base.php#L18-L22) when needed. Block schema uses the [Laravel Validation](https://laravel.com/docs/12.x/validation#available-validation-rules) component, but if you're not familiar with this yet, please at least define the simplest typing schema to check if the passed is a [string](https://laravel.com/docs/12.x/validation#rule-string), [array](https://laravel.com/docs/12.x/validation#rule-array), [boolean](https://laravel.com/docs/12.x/validation#rule-boolean), or [required](https://laravel.com/docs/12.x/validation#rule-required).
     3.  Go to the ACF Field Groups, clone the `Block: Base` group, and adjust to the newly created block while keeping the same naming conventions. The field naming and validation rules should reflect the ones defined in the schema.
 3.  Block Rendering

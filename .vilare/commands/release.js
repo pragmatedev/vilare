@@ -25,9 +25,11 @@ export class Controller {
   }
 
   release(zip = false) {
+    const steps = zip ? 5 : 4;
+
     console.log('🛠️ Creating Release Package \r\n');
 
-    console.log(`${chalk.yellow('[1/4]')} Cleaning output directory.`);
+    console.log(`${chalk.yellow(`[1/${steps}]`)} Cleaning output directory.`);
 
     if (fs.existsSync(`${this.output.path}`)) {
       fs.rmSync(`${this.output.path}`, { recursive: true });
@@ -35,17 +37,17 @@ export class Controller {
 
     fs.mkdirSync(`${this.output.path}`);
 
-    console.log(`${chalk.yellow('[2/4]')} Installing dependencies.`);
+    console.log(`${chalk.yellow(`[2/${steps}]`)} Installing dependencies.`);
 
     shell.exec('composer install --no-dev --quiet', { silent: true });
     shell.exec(`cp -R "${this.theme.path}/vendor" "${this.output.path}/vendor"`);
     shell.exec('composer install --quiet', { silent: true });
 
-    console.log(`${chalk.yellow('[3/4]')} Building theme files.`);
+    console.log(`${chalk.yellow(`[3/${steps}]`)} Building theme files.`);
 
-    shell.exec('yarn build', { silent: true });
+    shell.exec('pnpm build', { silent: true });
 
-    console.log(`${chalk.yellow('[4/4]')} Preparing theme files.`);
+    console.log(`${chalk.yellow(`[4/${steps}]`)} Preparing theme files.`);
 
     shell.exec(`cp -R "${this.theme.path}/dist" "${this.output.path}/dist"`);
     shell.exec(`cp -R "${this.theme.path}/app" "${this.output.path}/app"`);
@@ -63,7 +65,7 @@ export class Controller {
     shell.exec(`find "${this.output.path}/resources" -type f -name ".DS_Store" -delete`);
 
     if (zip) {
-      console.log(`${chalk.yellow('[5/4]')} Compressing theme files.`);
+      console.log(`${chalk.yellow(`[5/${steps}]`)} Compressing theme files.`);
       shell.exec(`cd "${this.output.path}" && zip -r "${this.theme.slug}.zip" .`, { silent: true });
       shell.exec(`rm -rf "${this.output.path}/app"`);
       shell.exec(`rm -rf "${this.output.path}/dist"`);

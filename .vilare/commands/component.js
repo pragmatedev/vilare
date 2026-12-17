@@ -109,25 +109,25 @@ class Controller {
         id: 'form',
         name: 'Form',
         type: 'block',
-        repository: 'git@github.com:pragmatedev/vilare-block-form.git',
+        repository: 'https://github.com/pragmatedev/vilare-block-form.git',
       },
       {
         id: 'navbar',
         name: 'Navbar',
         type: 'block',
-        repository: 'git@github.com:pragmatedev/vilare-block-navbar.git',
+        repository: 'https://github.com/pragmatedev/vilare-block-navbar.git',
       },
       {
         id: 'query',
         name: 'Query',
         type: 'block',
-        repository: 'git@github.com:pragmatedev/vilare-block-query.git',
+        repository: 'https://github.com/pragmatedev/vilare-block-query.git',
       },
       {
         id: 'vimeo',
         name: 'Vimeo',
         type: 'component',
-        repository: 'git@github.com:pragmatedev/vilare-component-vimeo.git',
+        repository: 'https://github.com/pragmatedev/vilare-component-vimeo.git',
       },
     ];
 
@@ -136,19 +136,23 @@ class Controller {
         type: 'select',
         name: 'type',
         message: 'Type: ',
-        choices: () => ['block', 'component', 'template'],
-        when: () => !options.type,
+        choices: () => [...new Set(repository.map(item => item.type))],
+        when: () => !options.type && !options.item,
       },
       {
         type: 'select',
         name: 'item',
         message: 'Item: ',
-        choices: (answers) => repository.filter(item => item.type === (options.type || answers.type)).map(item => item.repository),
+        choices: (answers) => repository.filter(item => item.type === (options.type || answers.type)).map(item => ({ name: item.name, value: item.id })),
         when: () => !options.item,
       },
     ]);
 
-    const item = repository.find(item => item.repository === inputs.item);
+    const item = repository.find(item => item.id === (options.item || inputs.item));
+
+    if (!item) {
+      throw new Error(`Unknown item: ${options.item}. Available items: ${repository.map(item => item.id).join(', ')}`);
+    }
 
     if (fs.existsSync(this.output.path)) {
       fs.rmSync(this.output.path, { recursive: true });
@@ -419,7 +423,7 @@ export const component = () => {
     .command('pull')
     .description('pull components from repository')
     .option('-t, --type <type>', 'the type of the component')
-    .option('-i, --item <item>', 'the item to pull')
+    .option('-i, --item <item>', 'the id of the item to pull')
     .action(async(options) => {
       try {
         await controller.pull(options);

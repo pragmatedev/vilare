@@ -1,0 +1,4 @@
+allowBuilds:
+  cpu-features: false
+  puppeteer: false
+  ssh2: false

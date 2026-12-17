@@ -82,10 +82,10 @@ export class Controller {
   }
 
   async psi(slug, isMobile = true) {
-    const url = isUrl(slug) ? slug : `${await config('DOMAIN_LOCAL')}/${slug}/`.replace(/\/{2,}/g, '/').replace(/\/+$/, '/');
+    const url = isUrl(slug) ? slug : new URL(`/${slug}/`.replace(/\/{2,}/g, '/'), await config('DOMAIN_LOCAL')).href;
 
     if (!isUrl(url)) {
-      throw new Error(`Invalid URL: ${test}`);
+      throw new Error(`Invalid URL: ${url}`);
     }
 
     if (isMobile) {
@@ -184,12 +184,13 @@ export const test = () => {
     .option('-d, --desktop', 'test desktop PSI scores')
     .action(async(options) => {
       try {
-        if (options.mobile) {
+        const both = options.mobile === options.desktop;
+
+        if (options.mobile || both) {
           await controller.psi(options.url, true);
-        } else if (options.desktop) {
-          await controller.psi(options.url, false);
-        } else {
-          await controller.psi(options.url, true);
+        }
+
+        if (options.desktop || both) {
           await controller.psi(options.url, false);
         }
       } catch (error) {

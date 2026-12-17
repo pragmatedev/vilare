@@ -14,3 +14,4 @@ wp-content/*
 !wp-content/index.php
 
 node_modules
+.pnpm-store

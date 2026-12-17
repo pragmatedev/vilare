@@ -5,24 +5,26 @@ services:
     volumes:
       - .:/var/www/html
     ports:
-      - 127.0.0.1:${WORDPRESS_PORT:-8800}:80
-      - 127.0.0.1:${VITE_PORT:-8802}:${VITE_PORT:-8802}
+      - 127.0.0.1:${WORDPRESS_PORT:-80}:${WORDPRESS_PORT:-80}
+      - 127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}
     environment:
-      ENVIRONMENT: ${ENVIRONMENT:-development}
-      DOMAIN_LOCAL: ${DOMAIN_LOCAL:-http://localhost:${WORDPRESS_PORT:-8800}}
-      DB_NAME: ${DB_NAME:-wordpress}
-      DB_USER: ${DB_USER:-root}
-      DB_PASSWORD: ${DB_PASSWORD:-root}
-      DB_HOST: ${DB_HOST:-database}
-      DB_CHARSET: ${DB_CHARSET:-utf8mb4}
-      DB_COLLATE: ${DB_COLLATE:-utf8mb4_general_ci}
-      ACF_PRO_LICENSE: ${ACF_PRO_LICENSE:-}
-      WORDPRESS_PORT: ${WORDPRESS_PORT:-8800}
-      VITE_PORT: ${VITE_PORT:-8802}
+      WORDPRESS_PORT: ${WORDPRESS_PORT:-80}
+      SERVER_PORT: ${WORDPRESS_PORT:-80}
+      VITE_PORT: ${VITE_PORT:-5173}
       MAIL_HOST: mailer
       MAIL_PORT: 1025
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DATABASE_NAME: ${DATABASE_NAME:-wordpress}
+      DATABASE_USER: ${DATABASE_USER:-root}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-root}
+      DATABASE_HOST: ${DATABASE_HOST:-database}
+      DATABASE_CHARSET: ${DATABASE_CHARSET:-utf8mb4}
+      DATABASE_COLLATE: ${DATABASE_COLLATE:-utf8mb4_general_ci}
+      DOMAIN_LOCAL: ${DOMAIN_LOCAL:-http://${COMPOSE_PROJECT_NAME}.localhost}
+      ACF_PRO_LICENSE: ${ACF_PRO_LICENSE:-}
     extra_hosts:
       - host.docker.internal:host-gateway
+      - ${COMPOSE_PROJECT_NAME}.localhost:127.0.0.1
     depends_on:
       database:
         condition: service_healthy
@@ -32,28 +34,29 @@ services:
     working_dir: /var/www/html
     volumes:
       - .:/var/www/html
-    command: runuser -u www-data -- sh -c "composer install && yarn install && yarn build && yarn dev"
+    command: runuser -u www-data -- sh -c "pnpm --dir .vilare install && composer install && pnpm install && pnpm build && pnpm dev"
     environment:
-      DOMAIN_LOCAL: ${DOMAIN_LOCAL:-http://localhost:${WORDPRESS_PORT:-8800}}
+      WORDPRESS_PORT: ${WORDPRESS_PORT:-80}
       VITE_HOST: 0.0.0.0
-      VITE_PORT: ${VITE_PORT:-8802}
+      VITE_PORT: ${VITE_PORT:-5173}
+      MAILER_PORT: ${MAILER_PORT:-8025}
+      PMA_PORT: ${PMA_PORT:-3307}
+      DOMAIN_LOCAL: ${DOMAIN_LOCAL:-http://${COMPOSE_PROJECT_NAME}.localhost}
     network_mode: service:wordpress
     healthcheck:
       test: curl -so /dev/null http://localhost:$$VITE_PORT
       interval: 2s
       timeout: 5s
       start_period: 10m
-    depends_on:
-      - wordpress
 
   database:
     image: mysql:8.4
     volumes:
       - database:/var/lib/mysql
     ports:
-      - 127.0.0.1:${MYSQL_PORT:-8801}:3306
+      - 127.0.0.1:${DATABASE_PORT:-3306}:3306
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_ROOT_PASSWORD: ${DATABASE_PASSWORD:-root}
     healthcheck:
       test: mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent
       interval: 2s
@@ -63,7 +66,20 @@ services:
   mailer:
     image: axllent/mailpit
     ports:
-      - 127.0.0.1:${MAILER_PORT:-8803}:8025
+      - 127.0.0.1:${MAILER_PORT:-8025}:8025
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - 127.0.0.1:${PMA_PORT:-3307}:80
+    environment:
+      PMA_HOST: database
+      PMA_USER: ${DATABASE_USER:-root}
+      PMA_PASSWORD: ${DATABASE_PASSWORD:-root}
+      UPLOAD_LIMIT: 512M
+    depends_on:
+      database:
+        condition: service_healthy
 
 volumes:
   database:

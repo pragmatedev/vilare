@@ -5,6 +5,7 @@ resources/fields
 .output
 *.lock
 *-lock.json
+*-lock.yaml
 *.js
 *.css
 *.scss

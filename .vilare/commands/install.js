@@ -70,20 +70,20 @@ class Controller {
     console.log();
 
     const files = fs.readdirSync(process.cwd())
-      .filter(entry => !['.DS_Store', '.git', 'README.md', 'vilare.sh', 'docker-compose.yml', '.env'].includes(entry))
+      .filter(entry => !['.DS_Store', '.git', 'README.md', 'vilare.sh', 'docker-compose.yml', '.env', '.pnpm-store'].includes(entry))
       .map(entry => ({
         source: `${process.cwd()}/${entry}`,
         destination: `${process.cwd()}/wp-content/themes/${data.slug}/${entry}`,
       }));
 
-    removeLines(`${process.cwd()}/.gitignore`, ['composer.lock', 'yarn.lock']);
+    removeLines(`${process.cwd()}/.gitignore`, ['composer.lock', 'pnpm-lock.yaml']);
 
     replace(`${process.cwd()}/package.json`, [
       ['husky .husky', `cd ../../.. && husky wp-content/themes/${data.slug}/.husky`],
     ]);
 
     replace(`${process.cwd()}/.husky/pre-commit`, [
-      ['yarn lint-staged', 'docker compose exec -T -u www-data wordpress yarn lint-staged'],
+      ['pnpm lint-staged', 'docker compose exec -T -u www-data wordpress pnpm lint-staged'],
     ]);
 
     replace(`${process.cwd()}/composer.json`, [
@@ -99,8 +99,9 @@ class Controller {
     ]);
 
     replace(`${process.cwd()}/docker-compose.yml`, [
+      ['services:\n', `name: ${data.slug}\n\nservices:\n`],
       ['working_dir: /var/www/html\n', `working_dir: /var/www/html/wp-content/themes/${data.slug}\n`],
-      ...['wordpress', 'vite', 'database', 'mailer'].map(service => [
+      ...['wordpress', 'vite', 'database', 'mailer', 'phpmyadmin'].map(service => [
         `  ${service}:\n    image:`,
         `  ${service}:\n    container_name: ${data.slug}-${service}\n    image:`,
       ]),
@@ -121,10 +122,13 @@ class Controller {
     await this.repo();
   }
 
-  async build() {
-    console.log('🔧 Building Project\r\n');
+  async activate() {
+    console.log('🎨 Setting Up WordPress Theme\r\n');
 
-    shell.exec('yarn build');
+    shell.exec('pnpm translate:build');
+    shell.exec(`wp theme activate ${this.theme.slug}/resources`);
+    shell.exec('wp post create --post_type=page --post_title="Playground" --page_template="playground" --post_status=publish --post_author=1');
+    shell.exec('wp post create --post_type=page --post_title="Demo" --page_template="playground" --post_status=publish --post_author=1 --post_content=\'<!-- wp:acf/guide {"name":"acf/guide","data":[],"mode":"preview"} /-->\'');
 
     console.log();
   }
@@ -137,43 +141,43 @@ class Controller {
     const questions = [
       {
         type: 'input',
-        name: 'DB_NAME',
-        message: 'DB_NAME: ',
+        name: 'DATABASE_NAME',
+        message: 'DATABASE_NAME: ',
         default: 'wordpress',
         validate: (value) => value ? true : 'value is required',
       },
       {
         type: 'input',
-        name: 'DB_USER',
-        message: 'DB_USER: ',
+        name: 'DATABASE_USER',
+        message: 'DATABASE_USER: ',
         default: 'root',
         validate: (value) => value ? true : 'value is required',
       },
       {
         type: 'input',
-        name: 'DB_PASSWORD',
-        message: 'DB_PASSWORD: ',
+        name: 'DATABASE_PASSWORD',
+        message: 'DATABASE_PASSWORD: ',
         default: 'root',
         validate: (value) => value ? true : 'value is required',
       },
       {
         type: 'input',
-        name: 'DB_HOST',
-        message: 'DB_HOST: ',
+        name: 'DATABASE_HOST',
+        message: 'DATABASE_HOST: ',
         default: 'database',
         validate: (value) => value ? true : 'value is required',
       },
       {
         type: 'input',
-        name: 'DB_CHARSET',
-        message: 'DB_CHARSET: ',
+        name: 'DATABASE_CHARSET',
+        message: 'DATABASE_CHARSET: ',
         default: 'utf8mb4',
         validate: (value) => value ? true : 'value is required',
       },
       {
         type: 'input',
-        name: 'DB_COLLATE',
-        message: 'DB_COLLATE: ',
+        name: 'DATABASE_COLLATE',
+        message: 'DATABASE_COLLATE: ',
         default: 'utf8mb4_general_ci',
         validate: (value) => value ? true : 'value is required',
       },
@@ -181,7 +185,7 @@ class Controller {
         type: 'input',
         name: 'DOMAIN_LOCAL',
         message: 'DOMAIN_LOCAL: ',
-        default: `http://localhost:${process.env.WORDPRESS_PORT || 8800}`,
+        default: `http://${this.theme.slug}.localhost${process.env.WORDPRESS_PORT === '80' ? '' : `:${process.env.WORDPRESS_PORT}`}`,
         validate: (value) => value ? true : 'value is required',
       },
       {
@@ -290,8 +294,7 @@ class Controller {
     shell.exec('wp post update 2 --post_title=Homepage --post_name=homepage');
     shell.exec('wp term update category 1 --name=News --slug=news');
     shell.exec('wp plugin delete hello akismet');
-    shell.exec('wp theme delete twentytwentythree');
-    shell.exec('wp theme delete twentytwentyfour');
+    shell.exec('wp theme delete twentytwentythree twentytwentyfour twentytwentyfive');
     shell.exec('wp comment delete 1 --force');
     shell.exec('wp option set blog_public 0');
     shell.exec('wp option update show_on_front page');
@@ -301,12 +304,6 @@ class Controller {
     shell.exec('wp option update default_ping_status closed');
     shell.exec('wp rewrite structure \'/%postname%/\'');
     shell.exec('wp rewrite flush --hard');
-
-    await this.build();
-    shell.exec('yarn translate:build');
-    shell.exec(`wp theme activate ${this.theme.slug}/resources`);
-    shell.exec('wp post create --post_type=page --post_title="Playground" --page_template="playground" --post_status=publish --post_author=1');
-    shell.exec('wp post create --post_type=page --post_title="Demo" --page_template="playground" --post_status=publish --post_author=1 --post_content=\'<!-- wp:acf/guide {"name":"acf/guide","data":[],"mode":"preview"} /-->\'');
 
     fs.copyFileSync(`${this.templates.path}/configs/phpcs.xml.dist`, `${this.wordpress.path}/phpcs.xml.dist`);
     fs.copyFileSync(`${this.templates.path}/configs/gitignore`, `${this.wordpress.path}/.gitignore`);
@@ -409,15 +406,13 @@ class Controller {
 
     if (remote.includes('bitbucket')) {
       fs.copyFileSync(`${this.templates.path}/pipelines/bitbucket-pipelines.yml`, `${this.wordpress.path}/bitbucket-pipelines.yml`);
-      replace(`${this.wordpress.path}/bitbucket-pipelines.yml`, [['vilare', this.theme.slug]]);
+      replace(`${this.wordpress.path}/bitbucket-pipelines.yml`, [['themes/vilare', `themes/${this.theme.slug}`]]);
     }
 
     if (remote.includes('github')) {
       fs.mkdirSync(`${this.wordpress.path}/.github/workflows`, { recursive: true });
-      fs.copyFileSync(`${this.templates.path}/pipelines/github-deploy.yml`, `${this.wordpress.path}/.github/workflows/deploy.yml`);
       fs.copyFileSync(`${this.templates.path}/pipelines/github-lint.yml`, `${this.wordpress.path}/.github/workflows/lint.yml`);
-      replace(`${this.wordpress.path}/.github/workflows/deploy.yml`, [['vilare', this.theme.slug]]);
-      replace(`${this.wordpress.path}/.github/workflows/lint.yml`, [['vilare', this.theme.slug]]);
+      replace(`${this.wordpress.path}/.github/workflows/lint.yml`, [['themes/vilare', `themes/${this.theme.slug}`]]);
     }
 
     shell.exec('git init --initial-branch=master --quiet');
@@ -439,10 +434,13 @@ export const install = () => {
   program
     .description('install project')
     .option('-p, --prepare', 'prepare project installation')
+    .option('-a, --activate', 'activate the theme')
     .action(async(options) => {
       try {
         if (options.prepare) {
           await controller.prepare();
+        } else if (options.activate) {
+          await controller.activate();
         } else {
           await controller.install();
         }

@@ -8,36 +8,13 @@ run() {
   docker compose exec -u www-data wordpress "$@"
 }
 
-start() {
-  docker compose up -d --wait
-
-  echo
-  echo "WordPress: http://localhost:$(docker compose port wordpress 80 | cut -d: -f2)"
-  echo "Mailpit:   http://localhost:$(docker compose port mailer 8025 | cut -d: -f2)"
-  echo "Database:  $(docker compose port database 3306)"
-  echo
-
-  trap 'docker compose down' INT
-  docker compose logs -f --no-log-prefix vite
-}
-
 case $1 in
   "start")
-    start
+    docker compose up --attach vite
     ;;
 
   "stop")
-    docker compose down
-    ;;
-
-  "restart")
-    docker compose down
-    start
-    ;;
-
-  "logs")
-    shift
-    docker compose logs -f "$@"
+    docker compose stop
     ;;
 
   "shell")
@@ -45,15 +22,15 @@ case $1 in
     ;;
 
   "lint")
-    run yarn lint
+    run pnpm lint
     ;;
 
   "format")
-    run yarn format
+    run pnpm format
     ;;
 
   "build")
-    run yarn build
+    run pnpm build
     ;;
 
   "wp")
@@ -61,9 +38,20 @@ case $1 in
     run wp "$@"
     ;;
 
-  "vilare")
+  "cli")
     shift
-    run yarn vilare "$@"
+    run pnpm vilare "$@"
+    ;;
+
+  "link")
+    script=$(ls .vilare/shell/link.sh wp-content/themes/*/.vilare/shell/link.sh 2> /dev/null | head -1)
+
+    if [ -z "$script" ]; then
+      echo "The link command was not found in this project."
+      exit 1
+    fi
+
+    bash "$script"
     ;;
 
   "init")
@@ -72,45 +60,23 @@ case $1 in
       exit 1
     fi
 
-    rm -rf .git
-
-    cp .vilare/templates/docker/docker-compose.yml docker-compose.yml
-
-    docker compose up -d --wait wordpress mailer
-
-    run composer install
-    run yarn
-    run yarn vilare install --prepare
-
-    docker compose up -d --wait wordpress mailer
-
-    run yarn vilare install
-
-    git add .
-    git commit -m "install wordpress" --quiet --no-verify
-    git checkout -b develop
-
-    if git remote get-url origin > /dev/null 2>&1; then
-      git push -u origin master
-      git push -u origin develop
-    fi
-
-    start
+    bash .vilare/shell/init.sh
+    docker compose up --attach vite
     ;;
 
   *)
     echo "Usage: ./vilare.sh <command>"
     echo
-    echo "  start     Starts the environment, Ctrl+C stops it"
-    echo "  stop      Stops the environment"
-    echo "  restart   Restarts the environment and applies .env changes"
-    echo "  logs      Shows the logs, for example: ./vilare.sh logs vite"
-    echo "  shell     Opens a terminal in the theme directory"
-    echo "  lint      Checks the coding standards"
-    echo "  format    Fixes the coding standards"
-    echo "  build     Builds the theme assets"
-    echo "  wp        Runs WP-CLI, for example: ./vilare.sh wp plugin list"
-    echo "  vilare    Runs the Vilare CLI, for example: ./vilare.sh vilare database"
-    echo "  init      Creates a new project from the Vilare repository"
+    echo "Commands:"
+    echo "  start   start the environment"
+    echo "  stop    stop the environment"
+    echo "  shell   open a terminal in the theme"
+    echo "  lint    check the coding standards"
+    echo "  format  fix the coding standards"
+    echo "  build   build the theme assets"
+    echo "  wp      run WP-CLI commands"
+    echo "  cli     run Vilare CLI commands"
+    echo "  link    install the vilare command"
+    echo "  init    create a new project"
     ;;
 esac

@@ -10,7 +10,7 @@
     }
   ],
   "scripts": {
-    "updates": "yarn upgrade-interactive --latest"
+    "updates": "pnpm update --interactive --latest"
   },
   "dependencies": {},
   "devDependencies": {

@@ -17,10 +17,10 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: wp-content/themes/vilare/node_modules
-          key: yarn-${{ hashFiles('**/yarn.lock') }}
+          key: pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
       - run: composer install
-      - run: yarn install
-      - run: yarn lint
+      - run: pnpm install
+      - run: pnpm lint
     defaults:
       run:
         working-directory: wp-content/themes/vilare

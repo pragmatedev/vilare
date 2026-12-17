@@ -78,6 +78,24 @@ export default function() {
       Object.assign(config, merge(config, setup));
     },
 
+    configureServer(server) {
+      if (!process.env.WORDPRESS_PORT) {
+        return;
+      }
+
+      server.printUrls = () => {
+        const urls = {
+          WordPress: process.env.DOMAIN_LOCAL,
+          Mailpit: `http://localhost:${process.env.MAILER_PORT}`,
+          phpMyAdmin: `http://localhost:${process.env.PMA_PORT}`,
+        };
+
+        for (const [label, url] of Object.entries(urls)) {
+          server.config.logger.info(`  ➜  ${`${label}:`.padEnd(12)}${url}`);
+        }
+      };
+    },
+
     handleHotUpdate({ file, server }) {
       if (file.endsWith('.php')) {
         server.ws.send({ type: 'full-reload' });
