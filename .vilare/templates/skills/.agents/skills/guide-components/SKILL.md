@@ -16,6 +16,12 @@ This guide defines how to build an interface from separate components, each doin
 
 ## What to Know First?
 
+### Skills
+
+- `.agents/skills/create-component/SKILL.md`
+- `.agents/skills/create-block/SKILL.md`
+- `.agents/skills/create-template/SKILL.md`
+
 ### General
 
 A component is a reusable part of the interface with one task. It works with other parts only through its inputs, such as props and slots, and its outputs, such as events. Everything else stays internal and hidden from the parent.
@@ -37,6 +43,16 @@ The rules below define a good component. They are a goal, not a checklist that b
 **Replaceable.** A component can be removed or swapped without editing other code. When a swap forces changes elsewhere, the components are coupled. Move the shared dependency behind the interface of its owner.
 
 ## Frequently Asked Questions
+
+### What is a component in Vilare?
+
+In this guide, a component is any part of the interface, from a button to a page. Vilare uses the word only for its smallest parts. It builds pages from three kinds of parts, and each of them follows the rules of this guide.
+
+| Part      | Purpose                                                                              | Examples                  |
+| --------- | ------------------------------------------------------------------------------------ | ------------------------- |
+| Component | The smallest global part, a Laravel Blade component that blocks and templates reuse. | Button, link, logo        |
+| Block     | A larger part that an editor places in Gutenberg, built from components.             | Hero, newsletter, listing |
+| Template  | The largest part, a page layout that WordPress renders with blocks and components.   | Article, playground       |
 
 ### How to split a design?
 
