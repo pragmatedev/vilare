@@ -1,6 +1,6 @@
 ---
 name: guide-components
-description: 'Define what makes a good component and how to split an interface into components. Use when planning a design, estimating work, deciding component boundaries, or reviewing a component for reuse, coupling or props.'
+description: 'Define what makes a good component and how to split an interface into components. Use when planning a design, estimating work, deciding component boundaries, or reviewing a component for reuse, coupling or hidden dependencies.'
 ---
 
 # Guide Components
@@ -12,7 +12,6 @@ This guide defines how to build an interface from separate components, each doin
 - Splitting a design into components before the work starts.
 - Estimating a project from its components.
 - Deciding whether to create a new component, extend one or merge two.
-- Deciding which data and options a component accepts.
 - Reviewing a component for reuse, coupling or hidden dependencies.
 
 ## What to Know First?
@@ -58,20 +57,6 @@ Start with the sections a user sees, then go one level down. Leave small parts, 
 Create a component when a part has its own task and would be useful elsewhere. Extend an existing one with an option when only a variant differs. Create a new one when the change adds a second task to the component.
 
 Merge two candidates when the design is simple and neither part is useful alone. Keep them separate when one could live elsewhere, even if it appears once today. A split now costs one file, and a split later costs a refactor.
-
-### How to design the inputs?
-
-The inputs are the contract between a component and its parent, and the owner of the data passes them in. Name each input after what it means to the component. Prefer plain values, such as a title, over a whole record.
-
-```html
-<!-- Bad: the card depends on the shape of a post. -->
-<card :post="post" />
-
-<!-- Good: the card receives only what it renders. -->
-<card :title="post.title" :url="post.url" :image="post.image" />
-```
-
-Give each optional input a default, so the component renders with only its required inputs. Use a slot when the parent decides the content, and an option when the component decides the look. Keep the list of options short.
 
 ### How to review a component?
 
