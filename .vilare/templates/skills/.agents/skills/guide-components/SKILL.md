@@ -48,7 +48,7 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 This guide uses the word component for the approach, so it covers every part of the interface. Vilare follows the approach, but it uses the word for one specific kind of part. That makes the two meanings easy to confuse.
 
-In Vilare, a component is a small global item, such as a button, a link or a logo, that other parts reuse. A block is a component in the sense of this guide too, but it has another purpose. It builds a larger section of a page from components.
+In Vilare, a component is a small global item, such as a button, a link or a logo, that other parts reuse. A block is also a component by this guide, but it has another purpose. It builds a larger section of a page from components.
 
 | Part      | Purpose                                                                          | Examples                  |
 | --------- | -------------------------------------------------------------------------------- | ------------------------- |
