@@ -46,13 +46,15 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 ### What is a component in Vilare?
 
-In this guide, a component is any part of the interface, from a button to a page. Vilare uses the word only for its smallest parts. It builds pages from three kinds of parts, and each of them follows the rules of this guide.
+This guide uses the word component for the approach, so it covers every part of the interface. Vilare follows the approach, but it uses the word for one specific kind of part. That makes the two meanings easy to confuse.
 
-| Part      | Purpose                                                                              | Examples                  |
-| --------- | ------------------------------------------------------------------------------------ | ------------------------- |
-| Component | The smallest global part, a Laravel Blade component that blocks and templates reuse. | Button, link, logo        |
-| Block     | A larger part that an editor places in Gutenberg, built from components.             | Hero, newsletter, listing |
-| Template  | The largest part, a page layout that WordPress renders with blocks and components.   | Article, playground       |
+In Vilare, a component is a small global item, such as a button, a link or a logo, that other parts reuse. A block is a component in the sense of this guide too, but it has another purpose. It builds a larger section of a page from components.
+
+| Part      | Purpose                                                                          | Examples                  |
+| --------- | -------------------------------------------------------------------------------- | ------------------------- |
+| Component | A small global item, built as a Laravel Blade component, that other parts reuse. | Button, link, logo        |
+| Block     | A larger section that an editor places in Gutenberg, built from components.      | Hero, newsletter, listing |
+| Template  | A page layout that WordPress renders, built from blocks and components.          | Article, playground       |
 
 ### How to split a design?
 
