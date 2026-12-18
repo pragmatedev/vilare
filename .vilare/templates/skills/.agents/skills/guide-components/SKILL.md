@@ -29,7 +29,7 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 **Reusable.** Write a component once and use it wherever the interface needs it. A change then happens in one place and reaches every use. Never copy a component to change it for one page. Copies drift apart, and every fix must find them all. When a use needs different behavior, add an option to the component.
 
-**Specialized.** Give each component one task, one piece of information or one interaction. A small component is simpler to build, test and change. A component that collects loosely related features gets the same problems the approach should solve. When a description of a component needs the word "and", it usually holds two components.
+**Specialized.** Give each component one task, one piece of information or one interaction. A small component is simpler to build, test and change. A component that collects loosely related features gets the same problems the approach should solve.
 
 **Context-Agnostic.** A component keeps its function, look and behavior wherever it is placed. It never depends on the page, its parent or a sibling component. Styles adapt to the space the component gets, not to the size of the screen. A card that looks right only on the home page, or only next to a sidebar, breaks this rule.
 
@@ -61,7 +61,7 @@ Merge two candidates when the design is simple and neither part is useful alone.
 
 ### How to design the inputs?
 
-The inputs are the contract between a component and its parent. Name each input after what it means to the component, not where the data comes from. Prefer plain values, such as a title, a URL or an image, over a whole record from the data source. The component then works with any source and stays testable with sample data.
+The inputs are the contract between a component and its parent. The component never fetches its own data, because the part of the system that owns the data passes it in. Name each input after what it means to the component, not where the data comes from. Prefer plain values, such as a title, a URL or an image, over a whole record from the data source. The component then works with any source and stays testable with sample data.
 
 ```html
 <!-- Bad: the card depends on the shape of a post. -->
@@ -72,16 +72,6 @@ The inputs are the contract between a component and its parent. Name each input 
 ```
 
 Give each optional input a default, so the component renders with only its required inputs. Use a slot when the parent should decide the content of an area. Use an option, such as a variant, when the component should decide the look. Keep the number of inputs small. A long list of options means the component does more than one task.
-
-### How to keep data out of the markup?
-
-A component displays the data it receives and does not fetch it from inside the markup. A part of the system that owns the data, such as a controller, a page or a store, prepares it. The template then holds only layout. The same component can render data from a database, an API or a test fixture.
-
-When a component must load data itself, put the loading in its logic layer, never in the template. Validate the data against the inputs the component defines before it reaches the markup. Business rules stay with the module that owns them, not in the component that shows the result.
-
-### How to communicate between components?
-
-A parent passes data down through inputs. A child reports what happened through events, callbacks or the event system of the stack. A child never changes the parent or a sibling directly. Two components that must share state get it from a common parent or a shared store, not from each other.
 
 ### How to review a component?
 
