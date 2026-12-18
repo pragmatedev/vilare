@@ -78,7 +78,7 @@ description: Summarize completed work as an issue, solution, and manual test pla
 
 ### Step 3: Create Skill Body
 
-Keep the body under 500 lines and use the following structure. A `guide-*` skill may replace the steps with headings named after the decisions it settles.
+Keep the body under 500 lines and use the following structure. A `guide-*` skill may replace the steps with `## Frequently Asked Questions`. Each question there is a `###` heading named after one decision it settles.
 
 ```markdown
 # Title
