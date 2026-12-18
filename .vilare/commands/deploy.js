@@ -1,4 +1,5 @@
 import chalk from 'chalk';
+import fs from 'fs';
 import inquirer from 'inquirer';
 import path from 'path';
 import shell from 'shelljs';
@@ -28,13 +29,55 @@ class Controller {
     };
   }
 
-  async deploy(env, mode) {
-    const ssh = new SSHClient();
-    const release = new Release();
+  async params(env, mode, method) {
+    const inputs = await inquirer.prompt([
+      {
+        type: 'select',
+        name: 'env',
+        message: 'Environment:',
+        choices: ['staging', 'production'],
+        when: typeof env === 'undefined' || !['staging', 'production'].includes(env),
+      },
+      {
+        type: 'select',
+        name: 'mode',
+        message: 'Mode:',
+        choices: ['theme', 'full'],
+        when: typeof mode === 'undefined' || !['theme', 'full'].includes(mode),
+      },
+      {
+        type: 'select',
+        name: 'method',
+        message: 'Method:',
+        choices: ['ssh', 'ftp'],
+        when: typeof method === 'undefined' || !['ssh', 'ftp'].includes(method),
+      },
+    ]);
 
-    const params = await this.params(env, mode);
+    return {
+      env: env || inputs.env || 'staging',
+      mode: mode || inputs.mode || 'theme',
+      method: method || inputs.method || 'ssh',
+    };
+  }
+
+  async deploy(env, mode, method) {
+    const params = await this.params(env, mode, method);
 
     console.clear();
+
+    if (params.method === 'ftp') {
+      await this.deployFTP(params);
+
+      return;
+    }
+
+    await this.deploySSH(params);
+  }
+
+  async deploySSH(params) {
+    const ssh = new SSHClient();
+    const release = new Release();
 
     const connection = {
       host: params.env === 'production' ? await config('PRODUCTION_HOST') : await config('STAGING_HOST'),
@@ -87,24 +130,35 @@ class Controller {
 
       console.log(`${chalk.yellow('[2/5]')} Connecting to the server.`);
 
-      await ssh.connect({
+      const options = {
         host: connection.host,
         port: connection.port,
         username: connection.username,
         password: connection.password,
         tryKeyboard: true,
-      });
+      };
+
+      await ssh.connect(options);
 
       console.log(`${chalk.yellow('[3/5]')} Transfering release package.`);
       await ssh.putFile(`${this.output.path}/release.zip`, `${connection.root}/release.zip`);
 
-      console.log(`${chalk.yellow('[4/5]')} Unpacking release package.`);
-      await ssh.execCommand(`rm -rf ${connection.root}/wp-content/themes/${this.theme.slug}`);
-      await ssh.execCommand(`unzip -o -u ${connection.root}/release.zip -d ${connection.root}`);
-      await ssh.execCommand(`rm ${connection.root}/release.zip`);
+      ssh.dispose();
+      await ssh.connect(options);
 
+      console.log(`${chalk.yellow('[4/5]')} Unpacking release package.`);
       console.log(`${chalk.yellow('[5/5]')} Clearing cache directory.`);
-      await ssh.execCommand(`rm -rf ${connection.root}/wp-content/cache`);
+
+      const result = await ssh.execCommand([
+        `rm -rf ${connection.root}/wp-content/themes/${this.theme.slug}`,
+        `unzip -o -q ${connection.root}/release.zip -d ${connection.root}`,
+        `rm ${connection.root}/release.zip`,
+        `rm -rf ${connection.root}/wp-content/cache`,
+      ].join(' && '));
+
+      if (result.code !== 0) {
+        throw new Error(result.stderr || `Remote command failed with code ${result.code}.`);
+      }
 
       console.log();
     } finally {
@@ -112,28 +166,109 @@ class Controller {
     }
   }
 
-  async params(env, mode) {
-    const inputs = await inquirer.prompt([
-      {
-        type: 'select',
-        name: 'env',
-        message: 'Environment:',
-        choices: ['staging', 'production'],
-        when: typeof env === 'undefined' || !['staging', 'production'].includes(env),
-      },
-      {
-        type: 'select',
-        name: 'mode',
-        message: 'Mode:',
-        choices: ['theme', 'full'],
-        when: typeof mode === 'undefined' || !['theme', 'full'].includes(mode),
-      },
-    ]);
+  async deployFTP(params) {
+    const ftp = new FTPClient();
+    const release = new Release();
 
-    return {
-      env: env || inputs.env || 'staging',
-      mode: mode || inputs.mode || 'theme',
+    const connection = {
+      host: params.env === 'production' ? await config('PRODUCTION_HOST') : await config('STAGING_HOST'),
+      port: params.env === 'production' ? await config('PRODUCTION_PORT') : await config('STAGING_PORT'),
+      username: params.env === 'production' ? await config('PRODUCTION_USERNAME') : await config('STAGING_USERNAME'),
+      password: params.env === 'production' ? await config('PRODUCTION_PASSWORD') : await config('STAGING_PASSWORD'),
+      root: params.env === 'production' ? await config('PRODUCTION_ROOT') : await config('STAGING_ROOT'),
     };
+
+    const connect = () => ftp.access({
+      host: connection.host,
+      port: Number(connection.port),
+      user: connection.username,
+      password: connection.password,
+      secure: true,
+      secureOptions: {
+        servername: connection.host,
+      },
+    });
+
+    await release.release();
+
+    console.log('📡 Deploying Release Package over FTP \r\n');
+
+    try {
+      console.log(`${chalk.yellow('[1/5]')} Preparing release package.`);
+
+      shell.exec(`mkdir -p "${this.output.path}/wp-content/themes/${this.theme.slug}"`, { silent: true });
+      shell.exec(`mv "${this.output.path}/app" "${this.output.path}/wp-content/themes/${this.theme.slug}"`);
+      shell.exec(`mv "${this.output.path}/dist" "${this.output.path}/wp-content/themes/${this.theme.slug}"`);
+      shell.exec(`mv "${this.output.path}/inc" "${this.output.path}/wp-content/themes/${this.theme.slug}"`);
+      shell.exec(`mv "${this.output.path}/resources" "${this.output.path}/wp-content/themes/${this.theme.slug}"`);
+      shell.exec(`mv "${this.output.path}/vendor" "${this.output.path}/wp-content/themes/${this.theme.slug}"`);
+
+      if (params.mode === 'full') {
+        shell.exec(`cp -R "${this.wordpress.path}/wp-admin" "${this.output.path}"`);
+        shell.exec(`cp -R "${this.wordpress.path}/wp-includes" "${this.output.path}"`);
+        shell.exec(`cp -R "${this.wordpress.path}/wp-content/plugins" "${this.output.path}/wp-content/plugins"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-content/themes/index.php" "${this.output.path}/wp-content/themes"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-content/index.php" "${this.output.path}/wp-content"`);
+        shell.exec(`cp "${this.wordpress.path}/index.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-activate.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-blog-header.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-comments-post.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-config-sample.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-cron.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-links-opml.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-load.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-login.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-mail.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-settings.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-signup.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/wp-trackback.php" "${this.output.path}"`);
+        shell.exec(`cp "${this.wordpress.path}/xmlrpc.php" "${this.output.path}"`);
+      }
+
+      shell.exec(`find "${this.output.path}" -type f -name ".gitkeep" -delete`);
+      shell.exec(`find "${this.output.path}" -type f -name ".DS_Store" -delete`);
+
+      console.log(`${chalk.yellow('[2/5]')} Connecting to the server.`);
+      await connect();
+
+      console.log(`${chalk.yellow('[3/5]')} Clearing theme directory.`);
+      await ftp.removeDir(`${connection.root}/wp-content/themes/${this.theme.slug}`).catch(() => null);
+
+      console.log(`${chalk.yellow('[4/5]')} Transfering release package.`);
+
+      const entries = fs.readdirSync(this.output.path, { recursive: true, withFileTypes: true });
+      const files = entries.filter((entry) => entry.isFile());
+
+      for (const entry of entries.filter((entry) => entry.isDirectory())) {
+        await ftp.ensureDir(path.posix.join(connection.root, path.relative(this.output.path, path.join(entry.parentPath, entry.name))));
+      }
+
+      for (const [index, entry] of files.entries()) {
+        const source = path.join(entry.parentPath, entry.name);
+        const target = path.posix.join(connection.root, path.relative(this.output.path, source));
+
+        process.stdout.write(`\r      ${index + 1}/${files.length}`);
+
+        try {
+          await ftp.uploadFrom(source, target);
+        } catch (error) {
+          if (fs.statSync(source).size > 0) {
+            throw error;
+          }
+
+          await connect();
+        }
+      }
+
+      process.stdout.write('\n');
+
+      console.log(`${chalk.yellow('[5/5]')} Clearing cache directory.`);
+      await ftp.removeDir(`${connection.root}/wp-content/cache`).catch(() => null);
+
+      console.log();
+    } finally {
+      ftp.close();
+    }
   }
 
   /**
@@ -270,9 +405,10 @@ export const deploy = () => {
     .description('deploy release package')
     .option('-e, --env <env>', 'staging | production')
     .option('-m, --mode <mode>', 'theme | full')
+    .option('-t, --method <method>', 'ssh | ftp')
     .action(async(options) => {
       try {
-        await controller.deploy(options.env, options.mode);
+        await controller.deploy(options.env, options.mode, options.method);
       } catch (error) {
         program.error(error.message);
       }
