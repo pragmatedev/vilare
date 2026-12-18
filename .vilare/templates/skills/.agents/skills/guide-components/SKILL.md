@@ -44,9 +44,7 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 ### Vilare
 
-This guide uses the word component for the approach, so it covers every part of the interface. Vilare follows the approach, but it uses the word for one specific kind of part. That makes the two meanings easy to confuse.
-
-In Vilare, a component is a small global item, such as a button, a link or a logo, that other parts reuse. A block is also a component by this guide, but it has another purpose. It builds a larger section of a page from components.
+This guide uses the word component for every part of the interface. Vilare follows the approach, but uses the word only for its smallest parts. Its blocks and templates are components by this guide too, but each has another purpose.
 
 | Part      | Purpose                                                                           | Examples                  |
 | --------- | --------------------------------------------------------------------------------- | ------------------------- |
@@ -54,7 +52,7 @@ In Vilare, a component is a small global item, such as a button, a link or a log
 | Block     | A larger section that content managers place in Gutenberg, built from components. | Hero, newsletter, listing |
 | Template  | A page layout that WordPress renders, built from blocks and components.           | Article, playground       |
 
-To sort a part of a design, decide whether content managers place and fill it in Gutenberg. If yes, it is a block. A small item that other parts reuse is a component. The layout of a whole page type, such as an article, is a template.
+To sort a part of a design, decide whether content managers place and fill it in Gutenberg. If they do, it is a block. Otherwise, it is a component, unless it is the layout of a whole page type, which makes it a template.
 
 ## Frequently Asked Questions
 
