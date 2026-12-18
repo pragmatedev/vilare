@@ -48,13 +48,13 @@ This guide uses the word component for the approach, so it covers every part of 
 
 In Vilare, a component is a small global item, such as a button, a link or a logo, that other parts reuse. A block is also a component by this guide, but it has another purpose. It builds a larger section of a page from components.
 
-| Part      | Purpose                                                                          | Examples                  |
-| --------- | -------------------------------------------------------------------------------- | ------------------------- |
-| Component | A small global item, built as a Laravel Blade component, that other parts reuse. | Button, link, logo        |
-| Block     | A larger section that an editor places in Gutenberg, built from components.      | Hero, newsletter, listing |
-| Template  | A page layout that WordPress renders, built from blocks and components.          | Article, playground       |
+| Part      | Purpose                                                                           | Examples                  |
+| --------- | --------------------------------------------------------------------------------- | ------------------------- |
+| Component | A small global item, built as a Laravel Blade component, that other parts reuse.  | Button, link, logo        |
+| Block     | A larger section that content managers place in Gutenberg, built from components. | Hero, newsletter, listing |
+| Template  | A page layout that WordPress renders, built from blocks and components.           | Article, playground       |
 
-To sort a part of a design, ask whether an editor places and fills it in Gutenberg. If yes, it is a block. A small item that other parts reuse is a component. The layout of a whole page type, such as an article, is a template.
+To sort a part of a design, decide whether content managers place and fill it in Gutenberg. If yes, it is a block. A small item that other parts reuse is a component. The layout of a whole page type, such as an article, is a template.
 
 ## Frequently Asked Questions
 
