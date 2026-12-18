@@ -42,9 +42,7 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 **Replaceable.** A component can be removed or swapped without editing other code. When a swap forces changes elsewhere, the components are coupled. Move the shared dependency behind the interface of its owner.
 
-## Frequently Asked Questions
-
-### What is a component in Vilare?
+### Vilare
 
 This guide uses the word component for the approach, so it covers every part of the interface. Vilare follows the approach, but it uses the word for one specific kind of part. That makes the two meanings easy to confuse.
 
@@ -56,19 +54,24 @@ In Vilare, a component is a small global item, such as a button, a link or a log
 | Block     | A larger section that an editor places in Gutenberg, built from components.      | Hero, newsletter, listing |
 | Template  | A page layout that WordPress renders, built from blocks and components.          | Article, playground       |
 
+To sort a part of a design, ask whether an editor places and fills it in Gutenberg. If yes, it is a block. A small item that other parts reuse is a component. The layout of a whole page type, such as an article, is a template.
+
+## Frequently Asked Questions
+
 ### How to split a design?
 
 Look at the design as a set of parts, never as one page. Mark each area with its own task and check it against the rules. An area that appears in several places, and repeated items such as tiles, are the strongest candidates.
 
 ```
-Page
-├── Navigation
-├── Hero
-└── List
-    └── Tile
+Article (template)
+├── Navigation (component)
+├── Hero (block)
+│   └── Button (component)
+└── List (block)
+    └── Tile (component)
 ```
 
-Start with the sections a user sees, then go one level down. Leave small parts, such as buttons, for later, because they often exist in the project already. Estimate each component on its own and sum the results to get the total.
+Start with the template, then mark the blocks, then find the components inside each block. Reuse existing components, such as buttons, before you create new ones. Estimate each part on its own and sum the results.
 
 ### When to create a new component?
 
