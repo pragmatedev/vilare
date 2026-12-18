@@ -44,7 +44,7 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 ### Vilare
 
-This guide uses the word component for every part of the interface. Vilare follows the approach, but uses the word only for its smallest parts. Its blocks and templates are components by this guide too, but each has another purpose.
+This guide uses the word component for every part of the interface. In Vilare, the word names only one of the three kinds of parts in the table below. All three follow the rules of this guide, but each has another purpose.
 
 | Part      | Purpose                                                                           | Examples                  |
 | --------- | --------------------------------------------------------------------------------- | ------------------------- |
