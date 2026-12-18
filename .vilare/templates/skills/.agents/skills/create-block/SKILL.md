@@ -16,7 +16,7 @@ This guide outlines the standards and procedures for creating, modifying, and ma
 
 - Blocks are interface elements designed for use in the WordPress Gutenberg editor to build the layouts.
 - The system uses [ACF Blocks](https://www.advancedcustomfields.com/resources/blocks/) to create custom Gutenberg components. Theme core reads the code structure and automatically registers custom blocks, so they can be used right after creation.
-- Each block must follow [Component-Driven Development rules](https://pragmate.dev/architecture/component-driven-development/#the-5-rules-of-a-good-component), meaning that it should be reusable, specialized, context-agnostic, isolated, and replaceable.
+- Each block must follow the component rules in `.agents/skills/guide-components/SKILL.md`, meaning that it should be reusable, specialized, context-agnostic, isolated, and replaceable.
 - Each block should follow [Model-View-Controller patterns](https://pragmate.dev/architecture/model-view-controller/), meaning that each layer should focus on a single task and that different layers should not be mixed together.
 
 ## Step-By-Step Process
