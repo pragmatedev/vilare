@@ -17,7 +17,7 @@ This guide outlines the standards and procedures for creating, modifying, and ma
 - Components are the smallest units used to build the site. They are available everywhere in Blade and should include only the most basic functionalities to stay simple.
 - The system uses [Laravel Blade components](https://laravel.com/docs/12.x/blade#components). Theme core reads the code structure and automatically registers each component under the `<x-{id} />` tag, so it can be used right after creation.
 - Components are not editable in Gutenberg. When the user must place and fill an element in the editor, it is a block, as `.agents/skills/create-block/SKILL.md` describes.
-- Each component must follow [Component-Driven Development rules](https://pragmate.dev/architecture/component-driven-development/#the-5-rules-of-a-good-component), meaning that it should be reusable, specialized, context-agnostic, isolated, and replaceable.
+- Each component must follow the component rules in `.agents/skills/guide-components/SKILL.md`, meaning that it should be reusable, specialized, context-agnostic, isolated, and replaceable.
 - Each component should follow [Model-View-Controller patterns](https://pragmate.dev/architecture/model-view-controller/), meaning that each layer should focus on a single task and that different layers should not be mixed together.
 
 ## Step-By-Step Process
