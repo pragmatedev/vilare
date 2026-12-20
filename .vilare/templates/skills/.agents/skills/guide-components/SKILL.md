@@ -26,21 +26,21 @@ This guide defines what makes a component solid, how to split a design into comp
 
 A component is a reusable part of the interface with one task. Its inputs are the data and settings that the parent passes in, such as props and slots. Its outputs are the signals it sends back, such as events. Everything else is internal.
 
-The approach keeps the cost of a change small. A bug stays in one component, so a fix touches one place. Developers build separate components in parallel with fewer merge conflicts, and estimate each one separately.
+Components keep each piece of work small. A bug stays inside one component, so its fix touches one place. Developers can build several components at the same time and estimate each one with more confidence.
 
-The rules below define a good component. They are a goal, not a checklist that blocks the work. Meet as many of them as the project needs. Accept a simpler split when the design is small and has few repeated parts.
+The rules below describe a solid component. Treat them as a goal rather than a checklist, and apply them as far as the project needs. A small design with few repeated parts can use a simpler split with fewer components.
 
 ### Rules
 
-**Reusable.** Write a component once and use it wherever it appears in the design, so one change updates every use. When one place needs different behavior, add an input instead of a copy. Repeating a few lines of code is fine.
+**Reusable.** A component is written once and used wherever it appears, so one change updates every use. When one place needs different behavior, give it an input rather than a copy. The aim is one source per part, not zero repetition.
 
-**Specialized.** Give each component one task, one piece of information or one interaction. A small component is simpler to build, test and change. A component that mixes unrelated features is hard to change without breaking one of them.
+**Specialized.** A component has one task, one piece of information or one interaction. A focused component is simpler to build, test and change. A component that mixes unrelated features is hard to change without breaking one of them.
 
 **Context-Agnostic.** A component keeps its purpose and behavior wherever it is placed. It does not depend on the page, its parent or the components next to it. Its layout adapts to the width of its container, not to the width of the screen.
 
-**Isolated.** Other parts change the look or behavior of a component only through its inputs. They do not edit its markup, styles or state. The code inside the component can then change without breaking the parts that use it.
+**Isolated.** Other parts shape a component only through its inputs, and they leave its markup, styles and state alone. Its internal code can then change, or even be fully rewritten, without breaking any of the parts that use it.
 
-**Replaceable.** You can remove or swap a component without editing other code. If a swap forces changes elsewhere, the components depend on each other too much. To avoid this, the parent passes shared data to each component.
+**Replaceable.** Swapping or removing a component leaves the rest of the code untouched. When a swap forces other changes, two parts depend on each other directly. In that case, their parent holds what they share and passes it to both.
 
 ### Vilare
 
@@ -58,7 +58,7 @@ To sort a part of a design, decide whether content managers place and fill it in
 
 ### How to split a design?
 
-Look at the design as a set of parts, not as one page. Mark each area that has its own task, and check it against the rules. An area that appears in several places is clearly a separate part. So is each repeated item, such as a tile.
+Read the design as a set of parts, not as one page. Mark each area that has its own task and check it against the rules. Areas that appear in several places and items that repeat, such as tiles, usually deserve their own part.
 
 ```
 Article (template)
@@ -74,7 +74,7 @@ Start with the template, then mark the blocks, then find the components inside e
 
 Create a component when a part has its own task and could be used elsewhere. If an existing component does the same task with small differences, add an input to it. If the task is different, create a new component instead.
 
-Merge two parts when the design is simple and neither part is useful alone. Keep them separate when one could be used elsewhere, even if it appears once today. Splitting later means editing every place that uses the merged part.
+Merge two parts when the design is simple and neither is useful alone. Keep them apart when one could be used elsewhere, even if it appears once today. A later split costs more, because every use of the merged part must change.
 
 ### How to review a component?
 
