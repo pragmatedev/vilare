@@ -36,11 +36,11 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 **Specialized.** Give each component one task, one piece of information or one interaction. A small component is simpler to build, test and change. A component that mixes unrelated features is hard to change without breaking one of them.
 
-**Context-Agnostic.** A component looks and works the same wherever it is placed. It does not depend on the page, its parent or the components next to it. Its styles adapt to the width of its container, not to the width of the screen.
+**Context-Agnostic.** A component keeps its purpose and behavior wherever it is placed. It does not depend on the page, its parent or the components next to it. Its layout adapts to the width of its container, not to the width of the screen.
 
 **Isolated.** Other parts change the look or behavior of a component only through its inputs. They do not edit its markup, styles or state. The code inside the component can then change without breaking the parts that use it.
 
-**Replaceable.** You can remove or swap a component without editing other code. If a swap forces changes in other components, they depend on each other too much. Move the shared code into the one part that is responsible for it.
+**Replaceable.** You can remove or swap a component without editing other code. If a swap forces changes elsewhere, the components depend on each other too much. To avoid this, the parent passes shared data to each component.
 
 ### Vilare
 
@@ -58,11 +58,10 @@ To sort a part of a design, decide whether content managers place and fill it in
 
 ### How to split a design?
 
-Look at the design as a set of parts, not as one page. Mark each area that has its own task, and check it against the rules. An area that appears in several places is a clear component. So is each repeated item, such as a tile.
+Look at the design as a set of parts, not as one page. Mark each area that has its own task, and check it against the rules. An area that appears in several places is clearly a separate part. So is each repeated item, such as a tile.
 
 ```
 Article (template)
-├── Navigation (component)
 ├── Hero (block)
 │   └── Button (component)
 └── List (block)
@@ -73,7 +72,7 @@ Start with the template, then mark the blocks, then find the components inside e
 
 ### When to create a new component?
 
-Create a component when a part has its own task and could be used in another place. If an existing component does the same task and only differs a little, add an input to it. If the part needs a second task, create a new component.
+Create a component when a part has its own task and could be used elsewhere. If an existing component does the same task with small differences, add an input to it. If the task is different, create a new component instead.
 
 Merge two parts when the design is simple and neither part is useful alone. Keep them separate when one could be used elsewhere, even if it appears once today. Splitting later means editing every place that uses the merged part.
 
