@@ -32,13 +32,13 @@ The rules below define a good component. They are a goal, not a checklist that b
 
 ### Rules
 
-**Reusable.** Write a component once and use it everywhere, so a change reaches every use. Never copy it for one page, because copies drift apart and each fix must find them all. Add an option when a use needs other behavior.
+**Reusable.** Write a component once and use it everywhere, so a change reaches every use. Copies drift apart and each fix must find them all, though a small repeat is fine. Add an option when a use needs other behavior.
 
 **Specialized.** Give each component one task, one piece of information or one interaction. A small component is simpler to build, test and change. A component full of loosely related features gets the problems the approach should solve.
 
-**Context-Agnostic.** A component looks and works the same wherever it is placed on a page. It never depends on the page, its parent or a sibling component. Its styles adapt to the space it gets, not to the size of the screen.
+**Context-Agnostic.** A component looks and works the same wherever it is placed on a page. It does not depend on the page, its parent or a sibling component. Its styles adapt to the space it gets, not to the size of the screen.
 
-**Isolated.** A component hides how it works and changes only through its inputs. A parent passes data and options, but never reaches into the markup, styles or state of a child. Internal changes then break nothing outside it.
+**Isolated.** A component hides how it works and changes only through its inputs. A parent passes data and options, but does not reach into the markup, styles or state of a child. Internal changes then break nothing outside it.
 
 **Replaceable.** A component can be removed or swapped without editing other code. When a swap forces changes elsewhere, the components are coupled. Move the shared dependency behind the interface of its owner.
 
@@ -58,7 +58,7 @@ To sort a part of a design, decide whether content managers place and fill it in
 
 ### How to split a design?
 
-Look at the design as a set of parts, never as one page. Mark each area with its own task and check it against the rules. An area that appears in several places, and repeated items such as tiles, are the strongest candidates.
+Look at the design as a set of parts, not as one page. Mark each area with its own task and check it against the rules. An area that appears in several places, and repeated items such as tiles, are the strongest candidates.
 
 ```
 Article (template)
@@ -79,7 +79,7 @@ Merge two candidates when the design is simple and neither part is useful alone.
 
 ### How to review a component?
 
-Render the component alone, with only its required inputs, then with every option in a narrow and a wide space. It must look and work the same in each case. Removing it from a page must not break anything else there.
+Render the component alone, with only its required inputs, then with every option in a narrow and a wide space. It should look and work the same in each case. Removing it from a page must not break anything else there.
 
 ## References
 
