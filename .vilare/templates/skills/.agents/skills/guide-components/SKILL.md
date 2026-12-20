@@ -5,7 +5,7 @@ description: 'Define what makes a good component and how to split an interface i
 
 # Guide Components
 
-This guide defines how to build solid components and how to split a design into them. A solid component does one task and works in any place on a page. Its code can change without breaking the rest of the interface.
+This guide defines what makes a component solid, how to split a design into components and how to review them.
 
 ## When to Use?
 
