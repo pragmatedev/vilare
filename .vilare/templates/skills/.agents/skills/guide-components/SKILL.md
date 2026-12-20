@@ -5,7 +5,7 @@ description: 'Define what makes a good component and how to split an interface i
 
 # Guide Components
 
-This guide defines how to build an interface from separate components, each doing one job. A team then builds, fixes or replaces one part without touching the others. It works in any stack, such as WordPress, Nuxt or Astro.
+This guide defines how to split a design into components and how to judge each of them. A good split lets a team build, fix or replace one part without touching the others. It also lets the team estimate the project part by part.
 
 ## When to Use?
 
